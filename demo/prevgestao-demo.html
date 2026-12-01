@@ -41,16 +41,41 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 a { color: var(--brand); }
 
-/* ---------- login ---------- */
-.login { min-height: 100%; display: grid; grid-template-columns: 1.1fr 1fr; }
-.login-brand { background: var(--side); color: var(--side-fg); padding-block: 56px; padding-left: max(48px, env(safe-area-inset-left, 0px)); padding-right: 48px; display: flex; flex-direction: column; gap: 24px; justify-content: center; }
-.login-brand h1 { font-size: clamp(36px, 5vw, 60px); color: #F4F7FB; }
-.login-brand .claim { font-size: 19px; max-width: 30em; }
-.login-brand ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
-.login-form { display: grid; place-items: center; padding-block: 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.login-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 36px; box-shadow: var(--shadow); display: grid; gap: 18px; }
-.login-card h2 { font-size: 28px; }
-.demo-note { background: var(--accent-soft); color: var(--accent-ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; }
+/* ---------- login (portal layout: top bar, hero band with promo / primeiro acesso / card, footer links) ---------- */
+.login { min-height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+.lg-top { background: #0A63AE; padding-block: 22px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+.lg-top .in { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.lg-logo { font-family: var(--display); font-size: 30px; font-weight: 700; color: #F4F7FB; letter-spacing: -0.01em; }
+.lg-logo span { color: #F7A733; }
+.lg-top .tag { color: #DCE8F5; font-size: 14px; }
+.lg-hero { background: linear-gradient(180deg, #0B4C8C 0%, #003A70 100%); padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+.lg-hero .in { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1.05fr 1fr 0.95fr; gap: 32px; align-items: center; padding-block: 0; min-height: 380px; }
+.lg-promo { position: relative; align-self: stretch; overflow: hidden; min-height: 320px; }
+.lg-promo .wedge { position: absolute; left: -40%; top: -10%; width: 120%; height: 70%; background: #F39200; border-radius: 0 0 60% 0; transform: rotate(-8deg); }
+.lg-promo .bubble { position: absolute; left: 6%; top: 18%; width: 74%; background: #0A63AE; color: #F4F7FB; border-radius: 22px 22px 22px 6px; padding: 22px 22px 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); display: grid; gap: 10px; }
+.lg-promo .bubble b { font-family: var(--display); font-size: 26px; line-height: 1.15; }
+.lg-promo .bubble p { background: #F7A733; color: #12263B; border-radius: 12px; padding: 10px 12px; font-weight: 600; font-size: 15px; line-height: 1.35; }
+.lg-promo .stat { position: absolute; right: 4%; bottom: 10%; background: #F4F7FB; color: #0E2A47; border-radius: 14px; padding: 12px 16px; display: grid; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); }
+.lg-promo .stat small { font-size: 12px; color: #51627A; font-weight: 600; }
+.lg-promo .stat strong { font-family: var(--display); font-size: 26px; }
+.lg-first { color: #DCE8F5; display: grid; gap: 14px; padding-block: 32px; border-bottom: 1px solid rgba(220, 232, 245, 0.35); }
+.lg-first h2 { color: #F4F7FB; font-family: var(--text); font-size: 20px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.lg-first .btn-or { justify-self: end; }
+.btn-or { background: #F39200; color: #12263B; border: 0; border-radius: 4px; padding: 14px 22px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2); }
+.btn-or:hover { background: #F7A733; }
+.lg-card { background: #E4ECF5; color: #0E2A47; border-radius: 4px; padding: 26px 24px; display: grid; gap: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); margin-block: 28px; }
+.lg-card .k { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #51627A; }
+.lg-card h2 { font-family: var(--text); font-size: 22px; font-weight: 800; text-transform: uppercase; margin-top: -10px; color: #0E2A47; }
+.lg-card .field label { color: #0E2A47; font-weight: 600; }
+.lg-card .field input { background: #FCFDFF; color: #0E2A47; border: 1px solid #B9C8DA; border-radius: 3px; padding: 10px 12px; }
+.lg-card .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lg-card a, .lg-card .lnk { color: #005CA9; font-size: 14px; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.lg-foot { padding-block: 22px 32px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+.lg-foot .in { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+.lg-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 32px; }
+.lg-tabs button { background: none; border: 0; padding: 4px 0; font-weight: 700; color: var(--muted); cursor: pointer; text-transform: uppercase; font-size: 13px; letter-spacing: 0.04em; }
+.lg-tabs button:first-child { color: var(--fg); }
+.demo-note { background: var(--accent-soft); color: var(--accent-ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; text-align: center; }
 
 /* ---------- shell ---------- */
 .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100%; }
@@ -191,12 +216,16 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--side); color: #F4F7FB; padding: 12px 18px; border-radius: 12px; font-weight: 600; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
 
 @media (max-width: 1000px) {
+  .lg-hero .in { grid-template-columns: 1fr 1fr; }
+  .lg-promo { display: none; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .grid2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .login { grid-template-columns: 1fr; }
-  .login-brand { padding-block: 36px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  .lg-hero .in { grid-template-columns: 1fr; gap: 0; }
+  .lg-promo { min-height: 230px; order: 3; }
+  .lg-card { order: 1; }
+  .lg-first { order: 2; border-bottom: 0; border-top: 1px solid rgba(220, 232, 245, 0.35); }
   .app { grid-template-columns: 1fr; }
   .side { position: sticky; top: env(safe-area-inset-top, 0px); height: auto; z-index: 10; flex-direction: row; align-items: center; gap: 8px; padding: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); overflow-x: auto; }
   body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--side); }
@@ -384,21 +413,30 @@ function render() {
 
 function loginView() {
   return `<div class="login">
-    <section class="login-brand">
-      <h1>PrevGestão</h1>
-      <p class="claim">Clientes, processos e prazos de aposentadoria organizados num só lugar.</p>
-      <ul><li>Painel com o que precisa de atenção hoje</li><li>Ficha completa de cada cliente</li><li>Importação de qualquer planilha</li></ul>
-    </section>
-    <div class="login-form">
-      <form class="login-card" id="login-form">
-        <h2>Entrar</h2>
-        <p class="demo-note">Demonstração: os dados já estão preenchidos. É só clicar em Entrar.</p>
+    <header class="lg-top"><div class="in"><span class="lg-logo">Prev<span>Gestão</span></span><span class="tag">Gestão de clientes previdenciários</span></div></header>
+    <section class="lg-hero"><div class="in">
+      <div class="lg-promo" aria-hidden="true">
+        <div class="wedge"></div>
+        <div class="bubble"><b>Nenhum prazo do INSS passa batido.</b><p>Exigências, perícias e recursos com aviso no painel antes de vencer.</p></div>
+        <div class="stat"><small>Prazos nesta semana</small><strong>5</strong></div>
+      </div>
+      <div class="lg-first">
+        <h2>Primeiro acesso</h2>
+        <p>Ainda não tem usuário? Peça seu acesso e crie sua senha. É simples, rápido e seguro.</p>
+        <button class="btn-or" type="button" data-act="solicitar">Solicitar acesso</button>
+      </div>
+      <form class="lg-card" id="login-form">
+        <span class="k">Já sou usuária do</span>
+        <h2>PrevGestão</h2>
         <div class="field"><label for="lg-email">E-mail</label><input id="lg-email" type="email" value="demo@prevgestao.com.br" autocomplete="username"></div>
         <div class="field"><label for="lg-pass">Senha</label><input id="lg-pass" type="password" value="demonstracao" autocomplete="current-password"></div>
-        <button class="btn" type="submit">Entrar</button>
-        <p class="small muted">Na versão final: verificação em duas etapas por código no celular.</p>
+        <div class="row"><button type="button" class="lnk" data-act="esqueci">Esqueci minha senha</button><button class="btn-or" type="submit">Entrar</button></div>
       </form>
-    </div>
+    </div></section>
+    <footer class="lg-foot"><div class="in">
+      <nav class="lg-tabs" aria-label="Ajuda">${['Como usar', 'Acessibilidade', 'Segurança dos dados', 'Perguntas frequentes'].map(t => `<button type="button" data-act="ajuda">${t}</button>`).join('')}</nav>
+      <p class="demo-note">Demonstração: e-mail e senha já estão preenchidos. É só clicar em Entrar.</p>
+    </div></footer>
   </div>`;
 }
 
@@ -725,6 +763,9 @@ document.addEventListener('click', e => {
   else if (a === 'fechar') { ui.open = null; ui.modal = null; render(); }
   else if (a === 'amostra') { const s = amostra(); prepararImport(s.nome, s.headers, s.rows); }
   else if (a === 'importar') executarImport();
+  else if (a === 'solicitar') toast('Na versão final: pedido de acesso com confirmação por e-mail.');
+  else if (a === 'esqueci') toast('Na versão final: link para criar nova senha enviado por e-mail.');
+  else if (a === 'ajuda') toast('Na versão final: página de ajuda do sistema.');
   else if (a === 'nova-imp') { ui.imp = null; render(); }
   else if (a === 'desfazer') { const ids = new Set(state.lastImport || []); state.contatos = state.contatos.filter(c => !ids.has(c.id)); state.lastImport = []; ui.imp = null; save(); render(); toast('Importação desfeita'); }
   else if (a === 'ver-importados') { ui.imp = null; ui.q = ''; ui.fEtapa = ''; ui.fBen = ''; }
