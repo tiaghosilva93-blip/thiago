@@ -1,0 +1,762 @@
+<title>PrevGestão Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500..700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* Layout: app shell — fixed blue sidebar (top bar on phones), content column of panels; Caixa-inspired blue + orange */
+:root {
+  --bg: #F2F5FA; --surface: #FCFDFF; --surface2: #E8EEF6; --line: #D3DEEC;
+  --fg: #0E2A47; --muted: #51627A;
+  --brand: #005CA9; --brand-soft: #D9E8F6; --brand-ink: #00427F;
+  --side: #003A70; --side-fg: #DCE8F5; --side-hi: #0B4C8C;
+  --accent: #F39200; --accent-soft: #FDE7C8; --accent-ink: #9A4700;
+  --ok: #1B7346; --ok-soft: #D7F0E2; --bad: #B3261E; --bad-soft: #F8DAD7;
+  --shadow: 0 10px 30px rgba(0, 58, 112, 0.10);
+  --display: 'Fraunces', Georgia, serif;
+  --text: 'Public Sans', 'Segoe UI', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B1A2B; --surface: #11243A; --surface2: #18304B; --line: #26435F;
+  --fg: #E6EEF7; --muted: #9DB2CA;
+  --brand: #5AA9E6; --brand-soft: #16375A; --brand-ink: #9CCBF0;
+  --side: #071C33; --side-fg: #C9DAEC; --side-hi: #123A63;
+  --accent: #F7A733; --accent-soft: #4A3212; --accent-ink: #F7BE6A;
+  --ok: #67CF98; --ok-soft: #173B2A; --bad: #F08A82; --bad-soft: #4A1F1C;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0B1A2B; --surface: #11243A; --surface2: #18304B; --line: #26435F;
+  --fg: #E6EEF7; --muted: #9DB2CA;
+  --brand: #5AA9E6; --brand-soft: #16375A; --brand-ink: #9CCBF0;
+  --side: #071C33; --side-fg: #C9DAEC; --side-hi: #123A63;
+  --accent: #F7A733; --accent-soft: #4A3212; --accent-ink: #F7BE6A;
+  --ok: #67CF98; --ok-soft: #173B2A; --bad: #F08A82; --bad-soft: #4A1F1C;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35); color-scheme: dark; }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.5; }
+* { box-sizing: border-box; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--brand); }
+
+/* ---------- login ---------- */
+.login { min-height: 100%; display: grid; grid-template-columns: 1.1fr 1fr; }
+.login-brand { background: var(--side); color: var(--side-fg); padding-block: 56px; padding-left: max(48px, env(safe-area-inset-left, 0px)); padding-right: 48px; display: flex; flex-direction: column; gap: 24px; justify-content: center; }
+.login-brand h1 { font-size: clamp(36px, 5vw, 60px); color: #F4F7FB; }
+.login-brand .claim { font-size: 19px; max-width: 30em; }
+.login-brand ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.login-form { display: grid; place-items: center; padding-block: 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.login-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 36px; box-shadow: var(--shadow); display: grid; gap: 18px; }
+.login-card h2 { font-size: 28px; }
+.demo-note { background: var(--accent-soft); color: var(--accent-ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; }
+
+/* ---------- shell ---------- */
+.app { display: grid; grid-template-columns: 240px 1fr; min-height: 100%; }
+.side { background: var(--side); color: var(--side-fg); padding: 24px 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+.side .logo { font-family: var(--display); font-size: 24px; font-weight: 600; color: #F4F7FB; padding: 0 12px 4px; }
+.side .sub { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; padding: 0 12px 18px; opacity: 0.75; }
+.nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--side-fg); text-decoration: none; padding: 10px 12px; border-radius: 10px; font-weight: 500; }
+.nav a:hover { background: var(--side-hi); }
+.nav a.on { background: var(--accent); color: #12263B; font-weight: 700; }
+.nav .badge { background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 1px 8px; }
+.side .grow { flex: 1; }
+.side .user { font-size: 13px; padding: 12px; border-top: 1px solid var(--side-hi); display: grid; gap: 8px; }
+.side .user button { background: transparent; border: 1px solid var(--side-hi); color: var(--side-fg); border-radius: 8px; padding: 6px 10px; cursor: pointer; text-align: left; }
+.main { min-width: 0; padding-block: 28px 64px; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 22px; }
+.banner { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; background: var(--accent-soft); color: var(--accent-ink); border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 600; }
+.banner button { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-weight: 600; }
+.head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+.head h1 { font-size: clamp(26px, 3vw, 34px); }
+.head .hint { color: var(--muted); }
+
+/* ---------- pieces ---------- */
+.btn { background: var(--brand); color: #F4F7FB; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+:root[data-theme="dark"] .btn { color: #0B1A2B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn { color: #0B1A2B; } }
+.btn.ghost { background: transparent; color: var(--brand); border: 1px solid var(--line); }
+.btn.orange { background: var(--accent); color: #12263B; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0; }
+.panel h2 { font-size: 20px; margin-bottom: 14px; }
+.panel .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.panel .ph h2 { margin: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; gap: 2px; }
+.kpi .l { color: var(--muted); font-size: 14px; font-weight: 600; }
+.kpi .v { font-family: var(--display); font-size: 40px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi .s { font-size: 13px; color: var(--muted); }
+.kpi.warn { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.kpi.bad { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; border-radius: 99px; padding: 3px 10px; white-space: nowrap; background: var(--surface2); color: var(--muted); }
+.pill.contato { background: var(--surface2); color: var(--fg); }
+.pill.analise, .pill.documentacao { background: var(--brand-soft); color: var(--brand-ink); }
+.pill.inss { background: var(--brand); color: #F4F7FB; }
+:root[data-theme="dark"] .pill.inss { color: #0B1A2B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.inss { color: #0B1A2B; } }
+.pill.exigencia, .pill.warn { background: var(--accent-soft); color: var(--accent-ink); }
+.pill.ok, .pill.concedido { background: var(--ok-soft); color: var(--ok); }
+.pill.bad, .pill.indeferido, .pill.recurso { background: var(--bad-soft); color: var(--bad); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--fg); font-weight: 600; cursor: pointer; text-align: left; }
+.linkish:hover { color: var(--brand); text-decoration: underline; }
+
+.list { display: grid; }
+.li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+.li:first-child { border-top: 0; }
+.li .who { display: grid; min-width: 0; }
+.li .who span { color: var(--muted); font-size: 13px; }
+
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 150px 1fr 32px; gap: 10px; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.bar-row .track { height: 12px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+.bar-row .fill { height: 100%; background: var(--brand); border-radius: 6px; }
+.bar-row .fill.exig { background: var(--accent); }
+.bar-row .n { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.chart text { fill: var(--muted); font-family: var(--text); font-size: 12px; }
+.chart .val { fill: var(--fg); font-weight: 700; }
+.chart .b { fill: var(--brand-soft); }
+.chart .b.cur { fill: var(--accent); }
+.chart .axis { stroke: var(--line); }
+
+/* table */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.toolbar input, .toolbar select, .field input, .field select, .field textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; }
+.toolbar input { flex: 1 1 260px; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 12px 14px; background: var(--surface2); }
+td { padding: 12px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--surface2); }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* kanban */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+.lane { background: var(--surface2); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 240px; transition: box-shadow .15s; }
+.lane.over { box-shadow: inset 0 0 0 3px var(--accent); }
+.lane .lh { display: flex; justify-content: space-between; align-items: center; font-weight: 700; padding: 2px 4px 4px; }
+.lane .lh .c { background: var(--side); color: #F4F7FB; border-radius: 99px; padding: 1px 9px; font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--brand); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; cursor: grab; text-align: left; }
+.card.warn { border-left-color: var(--accent); }
+.card.bad { border-left-color: var(--bad); }
+.card.ok { border-left-color: var(--ok); }
+.card .n { font-weight: 700; }
+.card .s { font-size: 13px; color: var(--muted); }
+.card.dragging { opacity: 0.4; }
+
+/* agenda */
+.agenda-group h2 { font-size: 18px; margin-bottom: 8px; }
+.agenda-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.agenda-row input { width: 20px; height: 20px; accent-color: var(--brand); }
+.agenda-row.done .t { text-decoration: line-through; color: var(--muted); }
+
+/* import */
+.drop { border: 2px dashed var(--line); border-radius: 16px; padding: 32px; display: grid; gap: 12px; justify-items: center; text-align: center; background: var(--surface); }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.steps span { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; background: var(--surface2); color: var(--muted); }
+.steps span.on { background: var(--brand); color: #F4F7FB; }
+:root[data-theme="dark"] .steps span.on { color: #0B1A2B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .steps span.on { color: #0B1A2B; } }
+.map { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.map .m { background: var(--surface2); border-radius: 12px; padding: 12px; display: grid; gap: 6px; }
+.map .m b { font-size: 14px; word-break: break-word; }
+.map select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* drawer */
+.scrim { position: fixed; inset: 0; background: rgba(4, 20, 38, 0.45); z-index: 20; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--bg); z-index: 21; overflow-y: auto; box-shadow: var(--shadow); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.dh { background: var(--side); color: #F4F7FB; padding: 22px 24px; display: grid; gap: 10px; }
+.dh .top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.dh h2 { font-size: 26px; color: #F4F7FB; }
+.dh .x { background: transparent; border: 1px solid var(--side-hi); color: #F4F7FB; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 18px; }
+.dbody { padding: 20px 24px 40px; display: grid; gap: 16px; }
+.kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.kv div { display: grid; }
+.kv span { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 13px; font-weight: 700; }
+.form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.form-row > * { flex: 1 1 160px; }
+.tl { display: grid; gap: 0; }
+.tl .e { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.tl .e:first-child { border-top: 0; }
+.tl .d { color: var(--muted); font-variant-numeric: tabular-nums; }
+.modal { position: fixed; z-index: 22; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 32px)); max-height: calc(100% - 48px); overflow-y: auto; background: var(--surface); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); display: grid; gap: 14px; }
+.toast { position: fixed; z-index: 30; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--side); color: #F4F7FB; padding: 12px 18px; border-radius: 12px; font-weight: 600; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+
+@media (max-width: 1000px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .login { grid-template-columns: 1fr; }
+  .login-brand { padding-block: 36px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  .app { grid-template-columns: 1fr; }
+  .side { position: sticky; top: env(safe-area-inset-top, 0px); height: auto; z-index: 10; flex-direction: row; align-items: center; gap: 8px; padding: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); overflow-x: auto; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--side); }
+  .side .logo { font-size: 18px; padding: 0 8px 0 0; }
+  .side .sub, .side .grow, .side .user { display: none; }
+  .nav { display: flex; gap: 4px; }
+  .nav a { padding: 8px 10px; white-space: nowrap; font-size: 14px; }
+  .main { padding-block: 18px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .kpi .v { font-size: 32px; }
+  .bar-row { grid-template-columns: 110px 1fr 28px; }
+  .kv { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div id="root"></div>
+
+<script>
+(function () {
+'use strict';
+/* ================= helpers ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DAY = 86400000;
+const today = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const parseIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmt = s => { if (!s) return '—'; const d = parseIso(s); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
+const daysFrom = s => Math.round((parseIso(s) - today) / DAY);
+const rel = s => { const n = daysFrom(s); if (n < 0) return n === -1 ? 'atrasado 1 dia' : `atrasado ${-n} dias`; if (n === 0) return 'hoje'; if (n === 1) return 'amanhã'; return `em ${n} dias`; };
+const idade = s => { const b = parseIso(s); let a = today.getFullYear() - b.getFullYear(); const m = today.getMonth() - b.getMonth(); if (m < 0 || (m === 0 && today.getDate() < b.getDate())) a--; return a; };
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const digits = s => String(s ?? '').replace(/\D/g, '');
+const fmtCpf = s => { const d = digits(s).padStart(11, '0').slice(-11); return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`; };
+const maskCpf = s => { const f = fmtCpf(s); return '***.' + f.slice(4, 11) + '-**'; };
+const fmtTel = s => { const d = digits(s).replace(/^55(?=\d{10,11}$)/, ''); if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return s || '—'; };
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const ETAPAS = [
+  { id: 'contato', nome: 'Primeiro contato' },
+  { id: 'analise', nome: 'Análise e simulação' },
+  { id: 'documentacao', nome: 'Documentação' },
+  { id: 'inss', nome: 'Protocolado no INSS' },
+  { id: 'exigencia', nome: 'Em exigência' },
+  { id: 'concluido', nome: 'Concluído' }
+];
+const etapaNome = id => (ETAPAS.find(e => e.id === id) || {}).nome || id;
+const RESULTADOS = { concedido: 'Concedido', indeferido: 'Indeferido', recurso: 'Indeferido · em recurso' };
+const BENEFICIOS = ['Aposentadoria por idade', 'Aposentadoria por tempo de contribuição', 'Aposentadoria especial', 'Aposentadoria da pessoa com deficiência', 'BPC/LOAS', 'Pensão por morte', 'Auxílio por incapacidade', 'Revisão de benefício'];
+const SERVICOS = ['Simulação', 'Análise do CNIS', 'Planejamento previdenciário', 'Pedido de benefício', 'Cumprimento de exigência', 'Recurso', 'Revisão'];
+
+/* ================= sample data ================= */
+function cpfValido9(nine) {
+  const n = nine.split('').map(Number);
+  let s = 0; for (let i = 0; i < 9; i++) s += n[i] * (10 - i);
+  let d1 = (s * 10) % 11; if (d1 === 10) d1 = 0; n.push(d1);
+  s = 0; for (let i = 0; i < 10; i++) s += n[i] * (11 - i);
+  let d2 = (s * 10) % 11; if (d2 === 10) d2 = 0; n.push(d2);
+  return n.join('');
+}
+function seedData() {
+  const r = mulberry32(20261201);
+  const pick = a => a[Math.floor(r() * a.length)];
+  const rint = (a, b) => a + Math.floor(r() * (b - a + 1));
+  const FF = ['Maria Aparecida', 'Ana Lúcia', 'Rita de Cássia', 'Sônia', 'Vera Lúcia', 'Lúcia Helena', 'Marlene', 'Cleusa', 'Neusa', 'Terezinha', 'Fátima', 'Rosângela', 'Joana', 'Benedita', 'Ivone', 'Célia', 'Edna', 'Sueli'];
+  const FM = ['José Roberto', 'João Batista', 'Antônio Carlos', 'Carlos Alberto', 'Pedro Henrique', 'Jorge Luiz', 'Paulo Sérgio', 'Francisco', 'Sebastião', 'Luiz Fernando', 'Valdir', 'Osvaldo', 'Raimundo', 'Geraldo', 'Edson', 'Milton'];
+  const LN = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Rodrigues', 'Almeida', 'Nascimento', 'Lima', 'Araújo', 'Ferreira', 'Carvalho', 'Gomes', 'Ribeiro', 'Martins', 'Barbosa', 'Rocha'];
+  const CID = ['São Paulo', 'Guarulhos', 'Osasco', 'Santo André', 'Campinas', 'Mauá', 'Diadema'];
+  const plan = [['contato', 7], ['analise', 6], ['documentacao', 7], ['inss', 10], ['exigencia', 5], ['concluido', 13]];
+  const list = []; let id = 1; const used = new Set();
+  plan.forEach(([etapa, n]) => {
+    for (let i = 0; i < n; i++) {
+      const sexo = r() < 0.56 ? 'F' : 'M';
+      let nome;
+      do { const a = pick(LN); let b = pick(LN); while (b === a) b = pick(LN); nome = (sexo === 'F' ? pick(FF) : pick(FM)) + ' ' + a + ' ' + b; } while (used.has(nome));
+      used.add(nome);
+      const anos = sexo === 'F' ? rint(55, 66) : rint(58, 68);
+      const nasc = iso(addDays(today, -Math.round(anos * 365.25 + r() * 330)));
+      const criado = rint(25, 260);
+      let beneficio = pick(BENEFICIOS.slice(0, 7));
+      if (r() < 0.45) beneficio = 'Aposentadoria por idade';
+      const c = {
+        id: id++, nome, sexo, nasc, cpf: cpfValido9(String(rint(100000000, 999999999))),
+        tel: '11' + '9' + String(rint(10000000, 99999999)), email: '', cidade: pick(CID),
+        beneficio, etapa, resultado: '', servico: '', requerimento: '', der: '', conclusao: '',
+        criado: iso(addDays(today, -criado)), docs: 0, prazos: [], notas: [], origem: 'Cadastro'
+      };
+      const nota = (d, t) => c.notas.push({ data: iso(addDays(today, -d)), texto: t });
+      const prazo = (dias, tipo) => c.prazos.push({ id: 'p' + c.id + '-' + c.prazos.length, tipo, data: iso(addDays(today, dias)), feito: false });
+      nota(criado, pick(['Primeiro contato pelo WhatsApp', 'Indicação de cliente antiga', 'Veio ao atendimento presencial', 'Contato por telefone']));
+      switch (etapa) {
+        case 'contato':
+          c.servico = 'Simulação'; prazo(rint(0, 9), 'Retornar ligação'); break;
+        case 'analise':
+          c.servico = pick(['Análise do CNIS', 'Planejamento previdenciário', 'Simulação']); c.docs = rint(1, 3);
+          nota(rint(3, 20), 'Recebido extrato do CNIS'); prazo(rint(1, 12), 'Entregar simulação'); break;
+        case 'documentacao':
+          c.servico = 'Pedido de benefício'; c.docs = rint(2, 5);
+          nota(rint(5, 25), 'Simulação apresentada e aprovada'); prazo(rint(-2, 14), pick(['Receber documentos', 'Buscar PPP na empresa', 'Agendar assinatura']));
+          break;
+        case 'inss':
+          c.servico = 'Pedido de benefício'; c.docs = rint(5, 9); c.requerimento = String(rint(100000000, 999999999));
+          c.der = iso(addDays(today, -rint(15, 90))); nota(daysFrom(c.der) * -1, 'Pedido protocolado no Meu INSS');
+          if (r() < 0.5) prazo(rint(2, 25), c.beneficio === 'Auxílio por incapacidade' ? 'Perícia médica' : pick(['Perícia médica', 'Avaliação social', 'Consultar andamento']));
+          break;
+        case 'exigencia':
+          c.servico = 'Cumprimento de exigência'; c.docs = rint(5, 9); c.requerimento = String(rint(100000000, 999999999));
+          c.der = iso(addDays(today, -rint(30, 100))); nota(rint(3, 12), 'INSS abriu exigência: ' + pick(['falta PPP', 'divergência no CNIS', 'certidão de nascimento', 'comprovante de residência']));
+          prazo(i === 0 ? 1 : i === 1 ? -1 : rint(3, 25), 'Cumprir exigência'); break;
+        case 'concluido': {
+          c.requerimento = String(rint(100000000, 999999999)); c.docs = rint(6, 10);
+          c.der = iso(addDays(today, -rint(120, 260)));
+          if (i < 10) { c.resultado = 'concedido'; c.servico = 'Pedido de benefício'; const d = rint(2, 175); c.conclusao = iso(addDays(today, -d)); nota(d, 'Benefício concedido'); }
+          else if (i < 12) { c.resultado = 'recurso'; c.servico = 'Recurso'; const d = rint(5, 25); c.conclusao = iso(addDays(today, -d)); nota(d, 'Pedido indeferido — iniciar recurso'); prazo(rint(4, 20), 'Prazo de recurso'); }
+          else { c.resultado = 'indeferido'; c.servico = 'Pedido de benefício'; const d = rint(30, 90); c.conclusao = iso(addDays(today, -d)); nota(d, 'Pedido indeferido; cliente não quis recorrer'); }
+        }
+      }
+      c.notas.sort((a, b) => b.data.localeCompare(a.data));
+      list.push(c);
+    }
+  });
+  return list;
+}
+
+/* ================= state ================= */
+const KEY = 'prevgestao-demo-v1';
+let state;
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); if (s && Array.isArray(s.contatos)) return s; } } catch (e) {}
+  return { contatos: seedData(), logged: false, lastImport: [] };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+state = load();
+let ui = { q: '', fEtapa: '', fBen: '', open: null, modal: null, imp: null };
+const byId = id => state.contatos.find(c => c.id === id);
+const nextId = () => state.contatos.reduce((m, c) => Math.max(m, c.id), 0) + 1;
+
+function proximoPrazo(c) { return c.prazos.filter(p => !p.feito).sort((a, b) => a.data.localeCompare(b.data))[0]; }
+function allPrazos() { const out = []; state.contatos.forEach(c => c.prazos.forEach(p => { if (!p.feito) out.push({ ...p, c }); })); return out.sort((a, b) => a.data.localeCompare(b.data)); }
+function urg(p) { const n = daysFrom(p.data); return n < 0 ? 'bad' : n <= 2 ? 'warn' : ''; }
+function etapaPill(c) {
+  if (c.etapa === 'concluido' && c.resultado) return `<span class="pill ${c.resultado}">${esc(RESULTADOS[c.resultado])}</span>`;
+  return `<span class="pill ${c.etapa}">${esc(etapaNome(c.etapa))}</span>`;
+}
+function prazoPill(p) { if (!p) return '<span class="muted">—</span>'; const u = urg(p); return `<span class="pill ${u || ''}">${esc(p.tipo)} · ${esc(rel(p.data))}</span>`; }
+function idadeMin(c) { return c.sexo === 'F' ? 62 : 65; }
+function radar() {
+  return state.contatos.filter(c => !(c.etapa === 'concluido' && c.resultado === 'concedido') && ['contato', 'analise'].includes(c.etapa) || (c.etapa === 'concluido' && c.resultado === 'indeferido'))
+    .map(c => { const b = parseIso(c.nasc); const alvo = new Date(b.getFullYear() + idadeMin(c), b.getMonth(), b.getDate()); return { c, meses: Math.round((alvo - today) / (DAY * 30.44)) }; })
+    .filter(x => x.meses <= 12).sort((a, b) => a.meses - b.meses);
+}
+
+/* ================= rendering ================= */
+const VIEWS = ['painel', 'contatos', 'processos', 'agenda', 'importar', 'relatorios'];
+function view() { const h = location.hash.replace('#', ''); return VIEWS.includes(h) ? h : 'painel'; }
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+function render() {
+  const root = $('#root');
+  if (!state.logged) { root.innerHTML = loginView(); return; }
+  const v = view();
+  const atrasados = allPrazos().filter(p => daysFrom(p.data) < 0).length;
+  const nav = [['painel', 'Painel'], ['contatos', 'Contatos'], ['processos', 'Processos'], ['agenda', 'Agenda'], ['importar', 'Importar planilha'], ['relatorios', 'Relatórios']];
+  root.innerHTML = `
+  <div class="app">
+    <nav class="side" aria-label="Menu principal">
+      <p class="logo">PrevGestão</p>
+      <p class="sub">Gestão previdenciária</p>
+      <div class="nav">${nav.map(([id, n]) => `<a href="#${id}" class="${v === id ? 'on' : ''}" ${v === id ? 'aria-current="page"' : ''}>${n}${id === 'agenda' && atrasados ? `<span class="badge" aria-label="${atrasados} atrasados">${atrasados}</span>` : ''}</a>`).join('')}</div>
+      <div class="grow"></div>
+      <div class="user"><span>Conectada como<br><b>demo@prevgestao.com.br</b></span><button data-act="logout">Sair</button></div>
+    </nav>
+    <main class="main">
+      <div class="banner"><span>Demonstração com dados fictícios — pode clicar, editar, arrastar e importar à vontade.</span><button data-act="reset">Restaurar dados de exemplo</button></div>
+      ${({ painel: painelView, contatos: contatosView, processos: processosView, agenda: agendaView, importar: importarView, relatorios: relatoriosView })[v]()}
+    </main>
+  </div>
+  ${ui.open ? fichaView(byId(ui.open)) : ''}
+  ${ui.modal === 'novo' ? novoView() : ''}`;
+  if (v === 'processos') bindBoard();
+  if (v === 'importar') bindDrop();
+}
+
+function loginView() {
+  return `<div class="login">
+    <section class="login-brand">
+      <h1>PrevGestão</h1>
+      <p class="claim">Clientes, processos e prazos de aposentadoria organizados num só lugar.</p>
+      <ul><li>Painel com o que precisa de atenção hoje</li><li>Ficha completa de cada cliente</li><li>Importação de qualquer planilha</li></ul>
+    </section>
+    <div class="login-form">
+      <form class="login-card" id="login-form">
+        <h2>Entrar</h2>
+        <p class="demo-note">Demonstração: os dados já estão preenchidos. É só clicar em Entrar.</p>
+        <div class="field"><label for="lg-email">E-mail</label><input id="lg-email" type="email" value="demo@prevgestao.com.br" autocomplete="username"></div>
+        <div class="field"><label for="lg-pass">Senha</label><input id="lg-pass" type="password" value="demonstracao" autocomplete="current-password"></div>
+        <button class="btn" type="submit">Entrar</button>
+        <p class="small muted">Na versão final: verificação em duas etapas por código no celular.</p>
+      </form>
+    </div>
+  </div>`;
+}
+
+function painelView() {
+  const ativos = state.contatos.filter(c => c.etapa !== 'concluido' || c.resultado === 'recurso').length;
+  const ano = today.getFullYear();
+  const concedAno = state.contatos.filter(c => c.resultado === 'concedido' && c.conclusao && parseIso(c.conclusao).getFullYear() === ano).length;
+  const exig = state.contatos.filter(c => c.etapa === 'exigencia').length;
+  const pz = allPrazos(); const sem = pz.filter(p => daysFrom(p.data) <= 7); const atras = pz.filter(p => daysFrom(p.data) < 0).length;
+  const por = ETAPAS.map(e => ({ e, n: state.contatos.filter(c => c.etapa === e.id).length }));
+  const max = Math.max(...por.map(x => x.n), 1);
+  // chart: concessões nos últimos 6 meses
+  const meses = []; for (let i = 5; i >= 0; i--) { const d = new Date(today.getFullYear(), today.getMonth() - i, 1); meses.push({ y: d.getFullYear(), m: d.getMonth(), n: 0 }); }
+  state.contatos.forEach(c => { if (c.resultado === 'concedido' && c.conclusao) { const d = parseIso(c.conclusao); const k = meses.find(x => x.y === d.getFullYear() && x.m === d.getMonth()); if (k) k.n++; } });
+  const cmax = Math.max(...meses.map(x => x.n), 1); const W = 520, H = 200, top = 24, base = 170, bw = 52, gap = (W - 40 - bw * 6) / 5;
+  const bars = meses.map((x, i) => { const h = Math.round((x.n / cmax) * (base - top)); const xx = 20 + i * (bw + gap); return `<rect class="b ${i === 5 ? 'cur' : ''}" x="${xx}" y="${base - h}" width="${bw}" height="${Math.max(h, 2)}" rx="6"></rect><text class="val" x="${xx + bw / 2}" y="${base - h - 7}" text-anchor="middle">${x.n}</text><text x="${xx + bw / 2}" y="${base + 20}" text-anchor="middle">${MES[x.m]}</text>`; }).join('');
+  const rad = radar().slice(0, 5);
+  return `
+  <div class="head"><div><h1>Bom dia!</h1><p class="hint">${today.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
+  <button class="btn" data-act="novo">+ Novo contato</button></div>
+  <div class="kpis">
+    <div class="kpi"><span class="l">Clientes em andamento</span><span class="v">${ativos}</span><span class="s">de ${state.contatos.length} contatos</span></div>
+    <div class="kpi"><span class="l">Concedidos em ${ano}</span><span class="v">${concedAno}</span><span class="s">benefícios aprovados</span></div>
+    <div class="kpi warn"><span class="l">Em exigência</span><span class="v">${exig}</span><span class="s">aguardando documentos</span></div>
+    <div class="kpi ${atras ? 'bad' : ''}"><span class="l">Prazos em 7 dias</span><span class="v">${sem.length}</span><span class="s">${atras ? `<b style="color:var(--bad)">${atras} atrasado${atras > 1 ? 's' : ''}</b>` : 'nenhum atrasado'}</span></div>
+  </div>
+  <div class="grid2">
+    <section class="panel"><div class="ph"><h2>Próximos prazos</h2><a href="#agenda" class="small">Ver agenda</a></div>
+      <div class="list">${pz.slice(0, 6).map(p => `<div class="li"><div class="who"><button class="linkish" data-open="${p.c.id}">${esc(p.c.nome)}</button><span>${esc(p.tipo)} · ${fmt(p.data)}</span></div><span class="pill ${urg(p)}">${esc(rel(p.data))}</span></div>`).join('') || '<p class="muted">Nenhum prazo em aberto.</p>'}</div>
+    </section>
+    <section class="panel"><div class="ph"><h2>Processos por etapa</h2><a href="#processos" class="small">Abrir quadro</a></div>
+      <div class="bars">${por.map(x => `<button class="bar-row" data-go="processos"><span>${esc(x.e.nome)}</span><span class="track"><span class="fill ${x.e.id === 'exigencia' ? 'exig' : ''}" style="width:${Math.round(x.n / max * 100)}%; display:block"></span></span><span class="n">${x.n}</span></button>`).join('')}</div>
+    </section>
+  </div>
+  <div class="grid2">
+    <section class="panel"><h2>Concessões nos últimos 6 meses</h2>
+      <svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Benefícios concedidos por mês nos últimos seis meses">
+        <line class="axis" x1="10" x2="${W - 10}" y1="${base}" y2="${base}"></line>${bars}
+      </svg>
+    </section>
+    <section class="panel"><div class="ph"><h2>Radar de aposentadoria</h2><span class="small muted">idade mínima em até 12 meses</span></div>
+      <div class="list">${rad.map(x => `<div class="li"><div class="who"><button class="linkish" data-open="${x.c.id}">${esc(x.c.nome)}</button><span>${idade(x.c.nasc)} anos · ${esc(etapaNome(x.c.etapa))}</span></div><span class="pill ${x.meses <= 0 ? 'ok' : 'warn'}">${x.meses <= 0 ? 'já pode pedir' : `em ${x.meses} ${x.meses === 1 ? 'mês' : 'meses'}`}</span></div>`).join('') || '<p class="muted">Ninguém perto da idade mínima agora.</p>'}</div>
+      <p class="small muted" style="margin-top:10px">Regra simplificada (62 anos mulheres, 65 homens). Na versão final as regras serão definidas com você.</p>
+    </section>
+  </div>`;
+}
+
+function filtrados() {
+  const q = norm(ui.q); const qd = digits(ui.q);
+  return state.contatos.filter(c => (!ui.fEtapa || c.etapa === ui.fEtapa) && (!ui.fBen || c.beneficio === ui.fBen) &&
+    (!q || norm(c.nome).includes(q) || (qd.length >= 3 && (c.cpf.includes(qd) || digits(c.tel).includes(qd))) || norm(c.cidade).includes(q)))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+function contatosView() {
+  const list = filtrados();
+  return `
+  <div class="head"><div><h1>Contatos</h1><p class="hint">${list.length} de ${state.contatos.length} contatos</p></div><button class="btn" data-act="novo">+ Novo contato</button></div>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="Buscar por nome, CPF, telefone ou cidade" value="${esc(ui.q)}" aria-label="Buscar contatos">
+    <select id="f-etapa" aria-label="Filtrar por etapa"><option value="">Todas as etapas</option>${ETAPAS.map(e => `<option value="${e.id}" ${ui.fEtapa === e.id ? 'selected' : ''}>${e.nome}</option>`).join('')}</select>
+    <select id="f-ben" aria-label="Filtrar por benefício"><option value="">Todos os benefícios</option>${BENEFICIOS.map(b => `<option ${ui.fBen === b ? 'selected' : ''}>${b}</option>`).join('')}</select>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Nome</th><th>CPF</th><th>Telefone</th><th>Benefício</th><th>Etapa</th><th>Próximo prazo</th></tr></thead>
+    <tbody id="tbody">${rowsHtml(list)}</tbody>
+  </table></div>`;
+}
+function rowsHtml(list) {
+  return list.map(c => `<tr data-open="${c.id}" tabindex="0"><td><b>${esc(c.nome)}</b><br><span class="small muted">${esc(c.cidade || '')}${c.origem === 'Importado' ? ' · importado' : ''}</span></td><td class="num">${esc(maskCpf(c.cpf))}</td><td class="num">${esc(fmtTel(c.tel))}</td><td>${esc(c.beneficio)}</td><td>${etapaPill(c)}</td><td>${prazoPill(proximoPrazo(c))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhum contato encontrado.</td></tr>';
+}
+
+function processosView() {
+  return `
+  <div class="head"><div><h1>Processos</h1><p class="hint">Arraste um cartão para mudar a etapa, ou clique para abrir a ficha.</p></div></div>
+  <div class="board">${ETAPAS.map(e => { const cs = state.contatos.filter(c => c.etapa === e.id); return `
+    <section class="lane" data-lane="${e.id}" aria-label="${esc(e.nome)}">
+      <div class="lh"><span>${esc(e.nome)}</span><span class="c">${cs.length}</span></div>
+      ${cs.map(c => { const p = proximoPrazo(c); const cls = c.resultado === 'concedido' ? 'ok' : (c.resultado === 'indeferido' || c.resultado === 'recurso') ? 'bad' : p ? urg(p) : ''; return `
+      <button class="card ${cls}" draggable="true" data-card="${c.id}" data-open="${c.id}"><span class="n">${esc(c.nome)}</span><span class="s">${esc(c.servico || c.beneficio)}</span>${c.resultado ? `<span class="s">${esc(RESULTADOS[c.resultado])}</span>` : ''}${p ? `<span class="s"><b>${esc(p.tipo)}</b> · ${esc(rel(p.data))}</span>` : ''}</button>`; }).join('')}
+    </section>`; }).join('')}
+  </div>`;
+}
+function bindBoard() {
+  document.querySelectorAll('.card[data-card]').forEach(el => {
+    el.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', el.dataset.card); el.classList.add('dragging'); });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+  });
+  document.querySelectorAll('.lane').forEach(l => {
+    l.addEventListener('dragover', ev => { ev.preventDefault(); l.classList.add('over'); });
+    l.addEventListener('dragleave', () => l.classList.remove('over'));
+    l.addEventListener('drop', ev => { ev.preventDefault(); l.classList.remove('over'); const c = byId(Number(ev.dataTransfer.getData('text/plain'))); if (c) mudarEtapa(c, l.dataset.lane); });
+  });
+}
+function mudarEtapa(c, etapa) {
+  if (!c || c.etapa === etapa) return;
+  c.etapa = etapa; c.notas.unshift({ data: iso(today), texto: 'Movido para “' + etapaNome(etapa) + '”' });
+  if (etapa === 'concluido' && !c.resultado) { c.resultado = 'concedido'; c.conclusao = iso(today); }
+  if (etapa !== 'concluido') { c.resultado = ''; c.conclusao = ''; }
+  save(); render(); toast(c.nome.split(' ')[0] + ' movido para ' + etapaNome(etapa));
+}
+
+function agendaView() {
+  const pz = allPrazos();
+  const g = [['Atrasados', p => daysFrom(p.data) < 0], ['Hoje e amanhã', p => daysFrom(p.data) >= 0 && daysFrom(p.data) <= 1], ['Próximos 7 dias', p => daysFrom(p.data) > 1 && daysFrom(p.data) <= 7], ['Mais adiante', p => daysFrom(p.data) > 7]];
+  return `
+  <div class="head"><div><h1>Agenda de prazos</h1><p class="hint">${pz.length} prazos em aberto. Marque como feito quando resolver.</p></div></div>
+  ${g.map(([t, f]) => { const it = pz.filter(f); if (!it.length) return ''; return `
+  <section class="panel agenda-group"><h2>${t} <span class="muted small">(${it.length})</span></h2>
+    ${it.map(p => `<div class="agenda-row"><input type="checkbox" id="pz-${esc(p.id)}" data-done="${esc(p.id)}" data-cid="${p.c.id}" aria-label="Marcar ${esc(p.tipo)} de ${esc(p.c.nome)} como feito"><div class="t"><b>${esc(p.tipo)}</b> · <button class="linkish" data-open="${p.c.id}">${esc(p.c.nome)}</button><br><span class="small muted">${esc(etapaNome(p.c.etapa))} · ${fmt(p.data)}</span></div><span class="pill ${urg(p)}">${esc(rel(p.data))}</span></div>`).join('')}
+  </section>`; }).join('')}`;
+}
+
+/* ---------- import ---------- */
+const CAMPOS = { '': 'Ignorar coluna', nome: 'Nome', cpf: 'CPF', tel: 'Telefone', nasc: 'Data de nascimento', beneficio: 'Benefício', etapa: 'Etapa do processo', cidade: 'Cidade', email: 'E-mail', obs: 'Anotações' };
+const SIN = {
+  nome: ['nome', 'nome completo', 'cliente', 'segurado', 'nome do cliente', 'beneficiario'],
+  cpf: ['cpf', 'cpf cliente', 'documento', 'doc', 'n cpf', 'numero cpf'],
+  tel: ['telefone', 'tel', 'celular', 'whatsapp', 'whats', 'fone', 'tel whats', 'contato', 'telefone whatsapp'],
+  nasc: ['nascimento', 'data de nascimento', 'dt nasc', 'data nasc', 'nasc', 'dn', 'data nascimento'],
+  beneficio: ['beneficio', 'tipo', 'tipo de beneficio', 'especie', 'servico', 'tipo beneficio'],
+  etapa: ['situacao', 'status', 'etapa', 'fase', 'andamento'],
+  cidade: ['cidade', 'municipio', 'local'],
+  email: ['email', 'e mail'],
+  obs: ['obs', 'observacao', 'observacoes', 'anotacoes', 'notas', 'comentario']
+};
+function guess(h) { const n = norm(h); for (const k in SIN) if (SIN[k].includes(n)) return k; for (const k in SIN) if (SIN[k].some(s => s.length > 3 && n.includes(s))) return k; return ''; }
+function toIsoDate(v) {
+  if (v instanceof Date && !isNaN(v)) return iso(v);
+  if (typeof v === 'number' && v > 10000 && v < 80000) return iso(new Date(Math.round((v - 25569) * DAY) + new Date().getTimezoneOffset() * 60000));
+  const s = String(v ?? '').trim(); let m;
+  if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/))) { let y = +m[3]; if (y < 100) y += y > 30 ? 1900 : 2000; return iso(new Date(y, +m[2] - 1, +m[1])); }
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return `${m[1]}-${m[2]}-${m[3]}`;
+  return '';
+}
+function etapaDe(v) { const n = norm(v); if (!n) return 'contato'; if (n.includes('conced')) return 'concluido'; if (n.includes('exig')) return 'exigencia'; if (n.includes('protoc') || n.includes('inss') || n.includes('aguard')) return 'inss'; if (n.includes('doc')) return 'documentacao'; if (n.includes('simul') || n.includes('anal')) return 'analise'; return 'contato'; }
+function beneficioDe(v) { const n = norm(v); if (!n) return 'Aposentadoria por idade'; const f = BENEFICIOS.find(b => norm(b) === n) || BENEFICIOS.find(b => n.includes(norm(b).split(' ').slice(-1)[0])); if (n.includes('loas') || n.includes('bpc')) return 'BPC/LOAS'; if (n.includes('especial')) return 'Aposentadoria especial'; if (n.includes('tempo')) return 'Aposentadoria por tempo de contribuição'; if (n.includes('pensao')) return 'Pensão por morte'; if (n.includes('auxilio') || n.includes('doenca') || n.includes('incapac')) return 'Auxílio por incapacidade'; if (n.includes('deficien')) return 'Aposentadoria da pessoa com deficiência'; if (n.includes('revis')) return 'Revisão de benefício'; return f || 'Aposentadoria por idade'; }
+
+function amostra() {
+  const ex = state.contatos[3];
+  return { nome: 'planilha-clientes-2025.xlsx (exemplo)', headers: ['NOME COMPLETO', 'cpf_cliente', 'Tel/Whats', 'Dt Nasc', 'Situação', 'Tipo', 'Obs'], rows: [
+    ['Helena Duarte Moraes', '529.982.247-25', '11 98765-4321', '14/03/1963', 'aguardando INSS', 'Aposent. idade', 'Indicada pela Sônia'],
+    ['ROBERTO CARLOS FREITAS', '11144477735', '(11)97654-3210', '02/09/1960', 'juntando docs', 'especial', 'Trabalhou 25 anos em metalúrgica'],
+    ['Aurora Vieira Campos', '390.533.447-05', '11 3456-7788', '22/11/1964', 'simulação', 'idade', ''],
+    [ex.nome, fmtCpf(ex.cpf), fmtTel(ex.tel), fmt(ex.nasc), 'em análise', ex.beneficio, 'Já está cadastrada'],
+    ['Wagner Prado Lopes', '153.509.460-56', '(11) 99123-4567', '30/06/1961', 'Exigência', 'tempo de contribuição', 'Falta PPP'],
+    ['', '', '', '', '', '', 'linha em branco']
+  ] };
+}
+function prepararImport(nome, headers, rows) {
+  rows = rows.filter(r => r.some(v => String(v ?? '').trim() !== ''));
+  ui.imp = { nome, headers: headers.map(h => String(h ?? '').trim() || '(sem título)'), rows, map: headers.map(h => guess(h)), done: null };
+  render();
+}
+function lerArquivo(file) {
+  if (!window.XLSX) { toast('Não foi possível carregar o leitor de planilhas. Verifique a conexão e recarregue.'); return; }
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const wb = XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+      let hi = aoa.findIndex(r => r.filter(v => String(v).trim()).length >= 2);
+      if (hi < 0) { toast('A planilha parece vazia.'); return; }
+      prepararImport(file.name, aoa[hi], aoa.slice(hi + 1));
+    } catch (e) { toast('Não consegui ler esse arquivo. Tente salvar como .xlsx ou .csv.'); }
+  };
+  fr.readAsArrayBuffer(file);
+}
+function analisar() {
+  const im = ui.imp; const col = k => im.map.indexOf(k);
+  const cpfs = new Set(state.contatos.map(c => c.cpf)); const vistos = new Set();
+  return im.rows.map(r => {
+    const get = k => col(k) >= 0 ? r[col(k)] : '';
+    const nome = String(get('nome') ?? '').trim().replace(/\s+/g, ' ');
+    const nomeFmt = nome === nome.toUpperCase() ? nome.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase()).replace(/\s(De|Da|Do|Dos|Das|E)\s/g, s => s.toLowerCase()) : nome;
+    const cpf = digits(get('cpf')); const cpf11 = cpf ? cpf.padStart(11, '0').slice(-11) : '';
+    let status = 'nova';
+    if (!nome) status = 'sem nome'; else if (cpf11 && (cpfs.has(cpf11) || vistos.has(cpf11))) status = 'duplicada';
+    if (cpf11) vistos.add(cpf11);
+    return { status, nome: nomeFmt, cpf: cpf11, tel: digits(get('tel')), nasc: toIsoDate(get('nasc')), beneficio: beneficioDe(get('beneficio')), etapa: etapaDe(get('etapa')), cidade: String(get('cidade') ?? '').trim(), email: String(get('email') ?? '').trim(), obs: String(get('obs') ?? '').trim() };
+  });
+}
+function importarView() {
+  const im = ui.imp;
+  const steps = `<div class="steps"><span class="${!im ? 'on' : ''}">1 · Enviar arquivo</span><span class="${im && !im.done ? 'on' : ''}">2 · Conferir colunas</span><span class="${im && im.done ? 'on' : ''}">3 · Pronto</span></div>`;
+  if (!im) return `
+  <div class="head"><div><h1>Importar planilha</h1><p class="hint">Excel (.xlsx, .xls), .csv, .ods ou exportado do Google Planilhas.</p></div></div>
+  ${steps}
+  <label class="drop" id="drop" for="file">
+    <b style="font-size:18px">Arraste a planilha aqui ou clique para escolher</b>
+    <span class="muted">O sistema reconhece as colunas sozinho e mostra uma prévia antes de salvar.</span>
+    <input id="file" type="file" accept=".xlsx,.xls,.csv,.ods,.txt" style="max-width:100%">
+  </label>
+  <div class="toolbar"><span class="muted">Sem planilha à mão?</span><button class="btn ghost" data-act="amostra">Testar com uma planilha de exemplo</button></div>`;
+  if (im.done) return `
+  <div class="head"><div><h1>Importação concluída</h1><p class="hint">${esc(im.nome)}</p></div></div>
+  ${steps}
+  <section class="panel" style="display:grid; gap:14px">
+    <p style="font-size:18px"><b>${im.done.n} contatos novos</b> foram adicionados${im.done.dup ? `, ${im.done.dup} duplicados foram ignorados (mesmo CPF)` : ''}${im.done.vaz ? ` e ${im.done.vaz} linhas sem nome foram puladas` : ''}.</p>
+    <div class="toolbar"><a class="btn" href="#contatos" data-act="ver-importados">Ver contatos</a><button class="btn ghost" data-act="desfazer">Desfazer importação</button><button class="btn ghost" data-act="nova-imp">Importar outra planilha</button></div>
+  </section>`;
+  const an = analisar(); const nov = an.filter(a => a.status === 'nova').length, dup = an.filter(a => a.status === 'duplicada').length, vaz = an.filter(a => a.status === 'sem nome').length;
+  const temNome = im.map.includes('nome');
+  return `
+  <div class="head"><div><h1>Conferir colunas</h1><p class="hint">${esc(im.nome)} · ${im.rows.length} linhas</p></div><button class="btn ghost" data-act="nova-imp">Escolher outro arquivo</button></div>
+  ${steps}
+  <section class="panel"><h2>Cada coluna da planilha vai para qual campo?</h2>
+    <div class="map">${im.headers.map((h, i) => `<div class="m"><b>${esc(h)}</b><span class="small muted">ex.: ${esc(String(im.rows.find(r => String(r[i] ?? '').trim())?.[i] ?? '—').slice(0, 30))}</span><select data-map="${i}" aria-label="Campo para a coluna ${esc(h)}">${Object.entries(CAMPOS).map(([k, n]) => `<option value="${k}" ${im.map[i] === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`).join('')}</div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Prévia</h2><div class="stats"><span class="pill ok">${nov} novos</span><span class="pill warn">${dup} duplicados (mesmo CPF)</span>${vaz ? `<span class="pill">${vaz} sem nome</span>` : ''}</div></div>
+    <div class="tablewrap"><table><thead><tr><th></th><th>Nome</th><th>CPF</th><th>Telefone</th><th>Nascimento</th><th>Benefício</th><th>Etapa</th></tr></thead>
+    <tbody>${an.slice(0, 8).map(a => `<tr style="cursor:default"><td><span class="pill ${a.status === 'nova' ? 'ok' : a.status === 'duplicada' ? 'warn' : ''}">${a.status}</span></td><td>${esc(a.nome || '—')}</td><td class="num">${a.cpf ? esc(fmtCpf(a.cpf)) : '—'}</td><td class="num">${esc(a.tel ? fmtTel(a.tel) : '—')}</td><td class="num">${fmt(a.nasc)}</td><td>${esc(a.beneficio)}</td><td>${esc(etapaNome(a.etapa))}</td></tr>`).join('')}</tbody></table></div>
+    ${an.length > 8 ? `<p class="small muted" style="margin-top:8px">Mostrando 8 de ${an.length} linhas.</p>` : ''}
+    <div class="toolbar" style="margin-top:14px"><button class="btn orange" data-act="importar" ${!temNome || !nov ? 'disabled' : ''}>Importar ${nov} contato${nov === 1 ? '' : 's'}</button>${!temNome ? '<span class="muted">Escolha qual coluna é o Nome.</span>' : ''}<span class="small muted">CPF e telefones são padronizados automaticamente.</span></div>
+  </section>`;
+}
+function bindDrop() {
+  const d = $('#drop'), f = $('#file'); if (!d) return;
+  f.addEventListener('change', () => f.files[0] && lerArquivo(f.files[0]));
+  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); const file = e.dataTransfer.files[0]; if (file) lerArquivo(file); });
+}
+function executarImport() {
+  const an = analisar(); let id = nextId(); const ids = [];
+  an.filter(a => a.status === 'nova').forEach(a => {
+    const c = { id: id++, nome: a.nome, sexo: '', nasc: a.nasc, cpf: a.cpf, tel: a.tel, email: a.email, cidade: a.cidade, beneficio: a.beneficio, etapa: a.etapa, resultado: a.etapa === 'concluido' ? 'concedido' : '', servico: '', requerimento: '', der: '', conclusao: a.etapa === 'concluido' ? iso(today) : '', criado: iso(today), docs: 0, prazos: [], notas: [], origem: 'Importado' };
+    if (a.obs) c.notas.push({ data: iso(today), texto: a.obs });
+    c.notas.push({ data: iso(today), texto: 'Importado de ' + ui.imp.nome });
+    state.contatos.push(c); ids.push(c.id);
+  });
+  state.lastImport = ids; save();
+  ui.imp.done = { n: ids.length, dup: an.filter(a => a.status === 'duplicada').length, vaz: an.filter(a => a.status === 'sem nome').length };
+  render(); toast(ids.length + ' contatos importados');
+}
+
+function relatoriosView() {
+  const conc = state.contatos.filter(c => c.etapa === 'concluido');
+  const ok = conc.filter(c => c.resultado === 'concedido');
+  const taxa = conc.length ? Math.round(ok.length / conc.length * 100) : 0;
+  const tempos = ok.filter(c => c.der && c.conclusao).map(c => daysFrom(c.conclusao) - daysFrom(c.der));
+  const medio = tempos.length ? Math.round(tempos.reduce((a, b) => a + b, 0) / tempos.length) : 0;
+  const porBen = BENEFICIOS.map(b => { const cs = state.contatos.filter(c => c.beneficio === b); return { b, t: cs.length, a: cs.filter(c => c.etapa !== 'concluido').length, ok: cs.filter(c => c.resultado === 'concedido').length }; }).filter(x => x.t);
+  const origem = {}; state.contatos.forEach(c => { const k = c.servico || 'Não informado'; origem[k] = (origem[k] || 0) + 1; });
+  return `
+  <div class="head"><div><h1>Relatórios</h1><p class="hint">Visão geral da carteira de clientes.</p></div></div>
+  <div class="kpis">
+    <div class="kpi"><span class="l">Total de contatos</span><span class="v">${state.contatos.length}</span></div>
+    <div class="kpi"><span class="l">Processos concluídos</span><span class="v">${conc.length}</span></div>
+    <div class="kpi"><span class="l">Taxa de concessão</span><span class="v">${taxa}%</span><span class="s">concedidos ÷ concluídos</span></div>
+    <div class="kpi"><span class="l">Tempo médio no INSS</span><span class="v">${medio}</span><span class="s">dias, do pedido à concessão</span></div>
+  </div>
+  <div class="grid2">
+    <section class="panel"><h2>Por tipo de benefício</h2><div class="tablewrap"><table style="min-width:420px"><thead><tr><th>Benefício</th><th>Total</th><th>Em andamento</th><th>Concedidos</th></tr></thead>
+      <tbody>${porBen.map(x => `<tr style="cursor:default"><td>${esc(x.b)}</td><td class="num">${x.t}</td><td class="num">${x.a}</td><td class="num">${x.ok}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="panel"><h2>Por serviço prestado</h2><div class="bars">${Object.entries(origem).sort((a, b) => b[1] - a[1]).map(([k, n], _, arr) => `<div class="bar-row" style="cursor:default"><span>${esc(k)}</span><span class="track"><span class="fill" style="display:block; width:${Math.round(n / arr[0][1] * 100)}%"></span></span><span class="n">${n}</span></div>`).join('')}</div></section>
+  </div>
+  <p class="small muted">Na versão final: filtro por período e exportação para Excel e PDF.</p>`;
+}
+
+/* ---------- ficha ---------- */
+function fichaView(c) {
+  if (!c) return '';
+  const wa = digits(c.tel); const pz = c.prazos.slice().sort((a, b) => a.data.localeCompare(b.data));
+  return `<div class="scrim" data-act="fechar"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="ficha-nome">
+    <div class="dh"><div class="top"><h2 id="ficha-nome">${esc(c.nome)}</h2><button class="x" data-act="fechar" aria-label="Fechar ficha">×</button></div>
+      <div class="toolbar">${etapaPill(c)}<span class="pill">${esc(c.beneficio)}</span>${c.origem === 'Importado' ? '<span class="pill">Importado</span>' : ''}</div></div>
+    <div class="dbody">
+      <section class="panel"><h2>Dados pessoais</h2><div class="kv">
+        <div><span>CPF</span>${c.cpf ? esc(fmtCpf(c.cpf)) : '—'}</div>
+        <div><span>Nascimento</span>${fmt(c.nasc)}${c.nasc ? ` · ${idade(c.nasc)} anos` : ''}</div>
+        <div><span>Telefone / WhatsApp</span>${esc(fmtTel(c.tel))}</div>
+        <div><span>Cidade</span>${esc(c.cidade || '—')}</div>
+      </div>
+      ${wa.length >= 10 ? `<a class="btn ghost" style="display:inline-block; margin-top:14px; text-decoration:none" href="https://wa.me/55${wa}" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a>` : ''}</section>
+      <section class="panel"><h2>Processo</h2>
+        <div class="form-row">
+          <div class="field"><label for="f-etapa-c">Etapa</label><select id="f-etapa-c" data-etapa="${c.id}">${ETAPAS.map(e => `<option value="${e.id}" ${c.etapa === e.id ? 'selected' : ''}>${e.nome}</option>`).join('')}</select></div>
+          ${c.etapa === 'concluido' ? `<div class="field"><label for="f-res-c">Resultado</label><select id="f-res-c" data-res="${c.id}">${Object.entries(RESULTADOS).map(([k, n]) => `<option value="${k}" ${c.resultado === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}
+        </div>
+        <div class="kv" style="margin-top:14px">
+          <div><span>Serviço</span>${esc(c.servico || '—')}</div>
+          <div><span>Requerimento</span>${esc(c.requerimento || '—')}</div>
+          <div><span>Entrada no INSS</span>${fmt(c.der)}</div>
+          <div><span>Documentos anexados</span>${c.docs} arquivo${c.docs === 1 ? '' : 's'}</div>
+        </div></section>
+      <section class="panel"><h2>Prazos</h2>
+        <div class="list">${pz.map(p => `<div class="li"><div class="who"><b style="${p.feito ? 'text-decoration:line-through' : ''}">${esc(p.tipo)}</b><span>${fmt(p.data)}</span></div>${p.feito ? '<span class="pill ok">feito</span>' : `<span class="pill ${urg(p)}">${esc(rel(p.data))}</span>`}</div>`).join('') || '<p class="muted">Nenhum prazo.</p>'}</div>
+        <form class="form-row" id="f-prazo" data-cid="${c.id}" style="margin-top:12px">
+          <div class="field"><label for="pz-tipo">Novo prazo</label><select id="pz-tipo"><option>Cumprir exigência</option><option>Perícia médica</option><option>Prazo de recurso</option><option>Retornar ligação</option><option>Receber documentos</option><option>Consultar andamento</option></select></div>
+          <div class="field"><label for="pz-data">Data</label><input id="pz-data" type="date" value="${iso(addDays(today, 7))}" required></div>
+          <button class="btn" type="submit" style="flex:0 0 auto">Adicionar</button>
+        </form></section>
+      <section class="panel"><h2>Histórico</h2>
+        <form id="f-nota" data-cid="${c.id}" class="field" style="margin-bottom:12px"><label for="nota-txt">Nova anotação</label><textarea id="nota-txt" rows="2" placeholder="Ex.: cliente ligou pedindo atualização"></textarea><button class="btn" type="submit" style="justify-self:start">Salvar anotação</button></form>
+        <div class="tl">${c.notas.map(n => `<div class="e"><span class="d">${fmt(n.data)}</span><span>${esc(n.texto)}</span></div>`).join('')}</div>
+      </section>
+    </div>
+  </aside>`;
+}
+function novoView() {
+  return `<div class="scrim" data-act="fechar"></div>
+  <form class="modal" id="f-novo" role="dialog" aria-modal="true" aria-labelledby="novo-t">
+    <h2 id="novo-t">Novo contato</h2>
+    <div class="field"><label for="n-nome">Nome completo</label><input id="n-nome" required></div>
+    <div class="form-row"><div class="field"><label for="n-cpf">CPF</label><input id="n-cpf" inputmode="numeric" placeholder="000.000.000-00"></div><div class="field"><label for="n-tel">Telefone / WhatsApp</label><input id="n-tel" inputmode="tel" placeholder="(11) 90000-0000"></div></div>
+    <div class="form-row"><div class="field"><label for="n-nasc">Nascimento</label><input id="n-nasc" type="date"></div><div class="field"><label for="n-sexo">Sexo</label><select id="n-sexo"><option value="F">Feminino</option><option value="M">Masculino</option></select></div></div>
+    <div class="form-row"><div class="field"><label for="n-ben">Benefício</label><select id="n-ben">${BENEFICIOS.map(b => `<option>${b}</option>`).join('')}</select></div><div class="field"><label for="n-serv">Serviço</label><select id="n-serv">${SERVICOS.map(b => `<option>${b}</option>`).join('')}</select></div></div>
+    <div class="toolbar" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="fechar">Cancelar</button><button class="btn" type="submit">Salvar contato</button></div>
+  </form>`;
+}
+
+/* ================= events ================= */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-open],[data-go]'); if (!t) return;
+  if (t.matches('input[type=checkbox]')) return;
+  if (t.dataset.go) { location.hash = t.dataset.go; return; }
+  if (t.dataset.open && !t.dataset.act) { if (t.classList.contains('card') && t.classList.contains('dragging')) return; ui.open = Number(t.dataset.open); ui.modal = null; render(); return; }
+  const a = t.dataset.act;
+  if (a === 'logout') { state.logged = false; save(); ui.open = null; render(); }
+  else if (a === 'reset') { const logged = state.logged; state = { contatos: seedData(), logged, lastImport: [] }; ui.imp = null; ui.open = null; save(); render(); toast('Dados de exemplo restaurados'); }
+  else if (a === 'novo') { ui.modal = 'novo'; ui.open = null; render(); setTimeout(() => $('#n-nome')?.focus(), 0); }
+  else if (a === 'fechar') { ui.open = null; ui.modal = null; render(); }
+  else if (a === 'amostra') { const s = amostra(); prepararImport(s.nome, s.headers, s.rows); }
+  else if (a === 'importar') executarImport();
+  else if (a === 'nova-imp') { ui.imp = null; render(); }
+  else if (a === 'desfazer') { const ids = new Set(state.lastImport || []); state.contatos = state.contatos.filter(c => !ids.has(c.id)); state.lastImport = []; ui.imp = null; save(); render(); toast('Importação desfeita'); }
+  else if (a === 'ver-importados') { ui.imp = null; ui.q = ''; ui.fEtapa = ''; ui.fBen = ''; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (ui.open || ui.modal)) { ui.open = null; ui.modal = null; render(); }
+  if (e.key === 'Enter' && e.target.matches('tr[data-open]')) { ui.open = Number(e.target.dataset.open); render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { ui.q = e.target.value; const tb = $('#tbody'); const list = filtrados(); if (tb) tb.innerHTML = rowsHtml(list); const h = $('.head .hint'); if (h) h.textContent = `${list.length} de ${state.contatos.length} contatos`; }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'f-etapa') { ui.fEtapa = t.value; render(); }
+  else if (t.id === 'f-ben') { ui.fBen = t.value; render(); }
+  else if (t.dataset.map !== undefined) { ui.imp.map[Number(t.dataset.map)] = t.value; render(); }
+  else if (t.dataset.etapa) { const c = byId(Number(t.dataset.etapa)); mudarEtapa(c, t.value); }
+  else if (t.dataset.res) { const c = byId(Number(t.dataset.res)); c.resultado = t.value; c.notas.unshift({ data: iso(today), texto: 'Resultado: ' + RESULTADOS[t.value] }); save(); render(); }
+  else if (t.dataset.done) { const c = byId(Number(t.dataset.cid)); const p = c.prazos.find(x => x.id === t.dataset.done); p.feito = true; c.notas.unshift({ data: iso(today), texto: 'Prazo resolvido: ' + p.tipo }); save(); setTimeout(render, 250); toast('Prazo marcado como feito'); }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target;
+  if (f.id === 'login-form') { state.logged = true; save(); if (!location.hash) location.hash = 'painel'; render(); }
+  else if (f.id === 'f-nota') { const txt = $('#nota-txt').value.trim(); if (!txt) return; const c = byId(Number(f.dataset.cid)); c.notas.unshift({ data: iso(today), texto: txt }); save(); render(); toast('Anotação salva'); }
+  else if (f.id === 'f-prazo') { const c = byId(Number(f.dataset.cid)); const d = $('#pz-data').value; if (!d) return; c.prazos.push({ id: 'p' + c.id + '-' + Date.now(), tipo: $('#pz-tipo').value, data: d, feito: false }); save(); render(); toast('Prazo adicionado'); }
+  else if (f.id === 'f-novo') {
+    const nome = $('#n-nome').value.trim(); if (!nome) return;
+    const c = { id: nextId(), nome, sexo: $('#n-sexo').value, nasc: $('#n-nasc').value, cpf: digits($('#n-cpf').value), tel: digits($('#n-tel').value), email: '', cidade: '', beneficio: $('#n-ben').value, etapa: 'contato', resultado: '', servico: $('#n-serv').value, requerimento: '', der: '', conclusao: '', criado: iso(today), docs: 0, prazos: [], notas: [{ data: iso(today), texto: 'Contato cadastrado' }], origem: 'Cadastro' };
+    state.contatos.push(c); save(); ui.modal = null; ui.open = c.id; render(); toast('Contato salvo');
+  }
+});
+window.addEventListener('hashchange', () => { ui.open = null; ui.modal = null; render(); window.scrollTo(0, 0); });
+render();
+})();
+</script>
