@@ -5,62 +5,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulação de Consórcio | Thiago Silva · Consultor Ademicon</title>
 <meta name="description" content="Conquiste seu imóvel ou carro sem pagar juros. Faça sua simulação gratuita e fale com um especialista.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--navy:#0b2545;--navy2:#13315c;--gold:#f4b400;--green:#1faa59;--wa:#25d366;--ink:#1d2433;--muted:#5b6478;--line:#e3e8f1}
+  /* Paleta: vermelho Ademicon (#EE3124) como cor de ação + grafite e âmbar próprios */
+  :root{--red:#ee3124;--red-dk:#c9261b;--red-soft:#fef2f2;--coal:#141416;--coal2:#25252b;--amber:#ffb547;--wa:#25d366;
+        --ink:#18181b;--muted:#6b6b76;--line:#e7e5e4;--bg:#fafafa}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{min-height:100%}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--navy),var(--navy2));line-height:1.45;min-height:100vh}
-  .top{color:#fff;font-size:14px;padding:16px 20px;max-width:1080px;margin:0 auto}
-  .top b{color:var(--gold)}
-  .main{max-width:1080px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:1fr 440px;gap:56px;align-items:center;min-height:calc(100vh - 110px)}
+  body{font-family:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+       background:radial-gradient(900px 520px at 85% 10%,rgba(238,49,36,.28),transparent 60%),
+                  radial-gradient(700px 500px at 0% 100%,rgba(255,181,71,.12),transparent 60%),
+                  linear-gradient(160deg,var(--coal),var(--coal2))}
+  .top{color:#fff;font-size:14px;padding:18px 20px;max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .logo{width:30px;height:30px;border-radius:9px;background:var(--red);display:grid;place-items:center;font-weight:800;font-size:14px}
+  .top b{color:var(--amber);font-weight:600}
+  .main{max-width:1080px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:1fr 440px;gap:56px;align-items:center;min-height:calc(100vh - 120px)}
   .hero{color:#fff}
-  .eyebrow{color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
-  h1{font-size:48px;line-height:1.05;margin:12px 0 14px;letter-spacing:-.01em}
-  h1 span{color:var(--gold)}
-  .sub{font-size:19px;opacity:.92;max-width:460px}
+  .eyebrow{display:inline-block;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:12px;border:1px solid rgba(255,181,71,.4);padding:5px 12px;border-radius:99px}
+  h1{font-size:52px;line-height:1.04;margin:16px 0 14px;letter-spacing:-.02em;font-weight:800}
+  h1 span{color:var(--red);background:linear-gradient(90deg,#ff4a3d,#ff7a45);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{font-size:19px;color:#d4d4d8;max-width:460px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
-  .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:99px;font-size:14px;font-weight:600}
-  .chip:before{content:"✔ ";color:var(--gold)}
-  .trust{font-size:13px;opacity:.75}
-  .card{background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 14px;border-radius:99px;font-size:14px;font-weight:500}
+  .chip:before{content:"✔ ";color:var(--amber)}
+  .trust{font-size:13px;color:#a1a1aa}
+  .card{background:#fff;border-radius:24px;padding:26px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
   .head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:600}
-  .back{background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;font-size:13px;visibility:hidden}
-  .progress{height:6px;background:#e7ebf3;border-radius:99px;margin:10px 0 20px;overflow:hidden}
-  .progress i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
+  .back{background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;font-size:13px;visibility:hidden;font-family:inherit}
+  .progress{height:6px;background:#f1f1f1;border-radius:99px;margin:10px 0 20px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--amber));border-radius:99px;transition:width .3s}
   .step{display:none;animation:fade .25s ease}
   .step.on{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  h3{font-size:21px;line-height:1.25;margin-bottom:6px}
+  h3{font-size:22px;line-height:1.25;margin-bottom:6px;font-weight:700}
   .hint{color:var(--muted);font-size:14px;margin-bottom:16px}
   .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .opt{border:2px solid var(--line);border-radius:12px;padding:14px 12px;font-weight:600;font-size:15px;background:#fff;cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center;color:var(--ink);transition:.15s}
-  .opt:hover{border-color:var(--gold)}
-  .opt.sel{border-color:var(--gold);background:#fff8e1}
+  .opt{border:2px solid var(--line);border-radius:14px;padding:14px 12px;font-weight:600;font-size:15px;background:var(--bg);cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center;color:var(--ink);transition:.15s;font-family:inherit}
+  .opt:hover{border-color:var(--red);background:#fff}
+  .opt.sel{border-color:var(--red);background:var(--red-soft)}
   .opt .ic{font-size:22px}
-  .opts.one{grid-template-columns:1fr}
   label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
-  input{width:100%;border:2px solid var(--line);border-radius:10px;padding:13px;font-size:16px;font-family:inherit}
-  input:focus{outline:none;border-color:var(--gold)}
-  .err{color:#c0392b;font-size:13px;margin-top:8px;min-height:18px}
-  .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:0;cursor:pointer;background:var(--green);color:#fff;font-weight:800;padding:16px;border-radius:12px;margin-top:14px;font-size:16px;text-transform:uppercase;letter-spacing:.02em;text-decoration:none}
-  .btn.wa{background:var(--wa)}
-  .btn.call{background:var(--navy)}
-  .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+  input{width:100%;border:2px solid var(--line);border-radius:12px;padding:13px;font-size:16px;font-family:inherit;background:var(--bg)}
+  input:focus{outline:none;border-color:var(--red);background:#fff}
+  .err{color:var(--red-dk);font-size:13px;margin-top:8px;min-height:18px}
+  .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:0;cursor:pointer;background:var(--red);color:#fff;font-weight:700;padding:16px;border-radius:99px;margin-top:14px;font-size:16px;letter-spacing:.01em;text-decoration:none;font-family:inherit;box-shadow:0 8px 20px rgba(238,49,36,.3);transition:.15s}
+  .btn:hover{background:var(--red-dk)}
+  .btn.wa{background:var(--wa);box-shadow:0 8px 20px rgba(37,211,102,.3)}
+  .btn.call{background:var(--coal);box-shadow:none}
   .micro{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
   .days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
-  .day{border:2px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer;background:#fff;font-family:inherit;color:var(--ink)}
+  .day{border:2px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;cursor:pointer;background:var(--bg);font-family:inherit;color:var(--ink)}
   .day small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase}
   .day b{font-size:16px}
-  .day.sel,.slot.sel{border-color:var(--gold);background:#fff8e1}
+  .day.sel,.slot.sel{border-color:var(--red);background:var(--red-soft)}
   .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .slot{border:2px solid var(--line);border-radius:10px;padding:10px 4px;font-weight:600;cursor:pointer;background:#fff;font-family:inherit;font-size:14px;color:var(--ink)}
+  .slot{border:2px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:600;cursor:pointer;background:var(--bg);font-family:inherit;font-size:14px;color:var(--ink)}
   .ok{text-align:center}
   .ok .big{font-size:46px}
-  .summary{background:#f5f7fb;border-radius:12px;padding:12px 14px;font-size:14px;margin:14px 0;text-align:left}
-  footer{color:#8fa0bf;font-size:11px;text-align:center;padding:0 20px 24px;max-width:900px;margin:0 auto}
+  .summary{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;margin:14px 0;text-align:left}
+  footer{color:#71717a;font-size:11px;text-align:center;padding:0 20px 24px;max-width:900px;margin:0 auto}
   @media(max-width:900px){
     .main{grid-template-columns:1fr;gap:18px;min-height:0;padding-top:0}
-    h1{font-size:30px;margin:8px 0 8px}
+    h1{font-size:32px;margin:10px 0 8px}
     .sub{font-size:16px}
     .chips{margin:12px 0 4px}
     .chip{font-size:12px;padding:5px 10px}
@@ -71,7 +79,7 @@
 </head>
 <body>
 
-<div class="top">Thiago Silva · <b>Consultor Ademicon</b></div>
+<div class="top"><span class="logo">TS</span><span>Thiago Silva · <b>Consultor Ademicon</b></span></div>
 
 <div class="main">
   <div class="hero">
@@ -83,7 +91,7 @@
       <div class="chip">Sem entrada obrigatória</div>
       <div class="chip">Use seu FGTS</div>
     </div>
-    <p class="trust">Ademicon · desde 1991 · Administradora regulada pelo Banco Central</p>
+    <p class="trust">Ademicon · desde 1991 · Maior administradora independente do Brasil* · Regulada pelo Banco Central</p>
   </div>
 
   <form class="card" id="form" novalidate>
@@ -188,7 +196,7 @@
   </form>
 </div>
 
-<footer>Thiago Silva · Consultor de vendas Ademicon. Contemplação por sorteio ou lance, conforme regulamento do grupo, sem data garantida. Condições sujeitas à análise.</footer>
+<footer>Thiago Silva · Consultor de vendas Ademicon. *Dados do Bacen (set/2025), volume de créditos na carteira ativa entre administradoras independentes, conforme divulgado pela Ademicon. Contemplação por sorteio ou lance, conforme regulamento do grupo, sem data garantida. Condições sujeitas à análise.</footer>
 
 <script>
 /* ===== CONFIGURAÇÃO ===== */
