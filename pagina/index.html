@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulação de Consórcio | Thiago Silva · Consultor Ademicon</title>
+<meta name="description" content="Conquiste seu imóvel ou carro sem pagar juros. Faça sua simulação gratuita e fale com um especialista.">
+<style>
+  :root{--navy:#0b2545;--navy2:#13315c;--gold:#f4b400;--green:#1faa59;--wa:#25d366;--ink:#1d2433;--muted:#5b6478;--line:#e3e8f1}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--navy),var(--navy2));line-height:1.45;min-height:100vh}
+  .top{color:#fff;font-size:14px;padding:16px 20px;max-width:1080px;margin:0 auto}
+  .top b{color:var(--gold)}
+  .main{max-width:1080px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:1fr 440px;gap:56px;align-items:center;min-height:calc(100vh - 110px)}
+  .hero{color:#fff}
+  .eyebrow{color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+  h1{font-size:48px;line-height:1.05;margin:12px 0 14px;letter-spacing:-.01em}
+  h1 span{color:var(--gold)}
+  .sub{font-size:19px;opacity:.92;max-width:460px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+  .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:99px;font-size:14px;font-weight:600}
+  .chip:before{content:"✔ ";color:var(--gold)}
+  .trust{font-size:13px;opacity:.75}
+  .card{background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  .head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:600}
+  .back{background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;font-size:13px;visibility:hidden}
+  .progress{height:6px;background:#e7ebf3;border-radius:99px;margin:10px 0 20px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
+  .step{display:none;animation:fade .25s ease}
+  .step.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h3{font-size:21px;line-height:1.25;margin-bottom:6px}
+  .hint{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{border:2px solid var(--line);border-radius:12px;padding:14px 12px;font-weight:600;font-size:15px;background:#fff;cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center;color:var(--ink);transition:.15s}
+  .opt:hover{border-color:var(--gold)}
+  .opt.sel{border-color:var(--gold);background:#fff8e1}
+  .opt .ic{font-size:22px}
+  .opts.one{grid-template-columns:1fr}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+  input{width:100%;border:2px solid var(--line);border-radius:10px;padding:13px;font-size:16px;font-family:inherit}
+  input:focus{outline:none;border-color:var(--gold)}
+  .err{color:#c0392b;font-size:13px;margin-top:8px;min-height:18px}
+  .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:0;cursor:pointer;background:var(--green);color:#fff;font-weight:800;padding:16px;border-radius:12px;margin-top:14px;font-size:16px;text-transform:uppercase;letter-spacing:.02em;text-decoration:none}
+  .btn.wa{background:var(--wa)}
+  .btn.call{background:var(--navy)}
+  .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+  .micro{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+  .days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+  .day{border:2px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer;background:#fff;font-family:inherit;color:var(--ink)}
+  .day small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase}
+  .day b{font-size:16px}
+  .day.sel,.slot.sel{border-color:var(--gold);background:#fff8e1}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .slot{border:2px solid var(--line);border-radius:10px;padding:10px 4px;font-weight:600;cursor:pointer;background:#fff;font-family:inherit;font-size:14px;color:var(--ink)}
+  .ok{text-align:center}
+  .ok .big{font-size:46px}
+  .summary{background:#f5f7fb;border-radius:12px;padding:12px 14px;font-size:14px;margin:14px 0;text-align:left}
+  footer{color:#8fa0bf;font-size:11px;text-align:center;padding:0 20px 24px;max-width:900px;margin:0 auto}
+  @media(max-width:900px){
+    .main{grid-template-columns:1fr;gap:18px;min-height:0;padding-top:0}
+    h1{font-size:30px;margin:8px 0 8px}
+    .sub{font-size:16px}
+    .chips{margin:12px 0 4px}
+    .chip{font-size:12px;padding:5px 10px}
+    .trust{display:none}
+    .card{padding:20px}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">Thiago Silva · <b>Consultor Ademicon</b></div>
+
+<div class="main">
+  <div class="hero">
+    <div class="eyebrow">Consórcio de imóveis e veículos</div>
+    <h1>Seu imóvel ou carro <span>sem pagar juros.</span></h1>
+    <p class="sub">Responda 6 perguntas rápidas e descubra o plano que cabe no seu bolso, com um especialista ao seu lado.</p>
+    <div class="chips">
+      <div class="chip">Zero juros</div>
+      <div class="chip">Sem entrada obrigatória</div>
+      <div class="chip">Use seu FGTS</div>
+    </div>
+    <p class="trust">Ademicon · desde 1991 · Administradora regulada pelo Banco Central</p>
+  </div>
+
+  <form class="card" id="form" novalidate>
+    <div class="head"><button type="button" class="back" id="back">← Voltar</button><span id="count"></span></div>
+    <div class="progress"><i id="bar"></i></div>
+
+    <div class="step" data-key="objetivo">
+      <h3>O que você quer conquistar?</h3>
+      <p class="hint">Toque em uma opção.</p>
+      <div class="opts">
+        <button type="button" class="opt" data-v="Imóvel"><span class="ic">🏠</span>Imóvel</button>
+        <button type="button" class="opt" data-v="Carro / Moto"><span class="ic">🚗</span>Carro / Moto</button>
+        <button type="button" class="opt" data-v="Caminhão / Máquinas"><span class="ic">🚚</span>Pesados</button>
+        <button type="button" class="opt" data-v="Investimento"><span class="ic">📈</span>Investir</button>
+      </div>
+    </div>
+
+    <div class="step" data-key="valor">
+      <h3>Qual o valor do bem que você quer?</h3>
+      <p class="hint">Um valor aproximado já ajuda.</p>
+      <div class="opts">
+        <button type="button" class="opt" data-v="Até R$ 100 mil">Até R$ 100 mil</button>
+        <button type="button" class="opt" data-v="R$ 100 a 300 mil">R$ 100 a 300 mil</button>
+        <button type="button" class="opt" data-v="R$ 300 a 600 mil">R$ 300 a 600 mil</button>
+        <button type="button" class="opt" data-v="Acima de R$ 600 mil">Acima de R$ 600 mil</button>
+      </div>
+    </div>
+
+    <div class="step" data-key="parcela">
+      <h3>Quanto cabe no seu bolso por mês?</h3>
+      <p class="hint">Assim o plano não aperta o seu orçamento.</p>
+      <div class="opts">
+        <button type="button" class="opt" data-v="Até R$ 1.000">Até R$ 1.000</button>
+        <button type="button" class="opt" data-v="R$ 1.000 a 2.500">R$ 1.000 a 2.500</button>
+        <button type="button" class="opt" data-v="R$ 2.500 a 5.000">R$ 2.500 a 5.000</button>
+        <button type="button" class="opt" data-v="Acima de R$ 5.000">Acima de R$ 5.000</button>
+      </div>
+    </div>
+
+    <div class="step" data-key="prazo">
+      <h3>Quando você quer usar o crédito?</h3>
+      <p class="hint">Isso define a melhor estratégia de lance.</p>
+      <div class="opts">
+        <button type="button" class="opt" data-v="O quanto antes">O quanto antes</button>
+        <button type="button" class="opt" data-v="Em 6 a 12 meses">Em 6 a 12 meses</button>
+        <button type="button" class="opt" data-v="Em 1 a 3 anos">Em 1 a 3 anos</button>
+        <button type="button" class="opt" data-v="Sem pressa / investir">Sem pressa</button>
+      </div>
+    </div>
+
+    <div class="step" data-key="lance">
+      <h3>Você tem algum valor para dar de lance?</h3>
+      <p class="hint">Lance aumenta a chance de ser contemplado antes.</p>
+      <div class="opts">
+        <button type="button" class="opt" data-v="Sim, em dinheiro">Sim, em dinheiro</button>
+        <button type="button" class="opt" data-v="Sim, com FGTS">Sim, com FGTS</button>
+        <button type="button" class="opt" data-v="Tenho um bem para usar">Tenho um bem</button>
+        <button type="button" class="opt" data-v="Ainda não">Ainda não</button>
+      </div>
+    </div>
+
+    <div class="step" data-key="contato">
+      <h3>Último passo: como falamos com você?</h3>
+      <p class="hint">Seu plano personalizado fica pronto na conversa.</p>
+      <label for="nome">Nome</label>
+      <input id="nome" autocomplete="given-name" placeholder="Como gosta de ser chamado(a)">
+      <label for="whats">WhatsApp</label>
+      <input id="whats" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(00) 00000-0000">
+      <label for="cidade">Cidade</label>
+      <input id="cidade" autocomplete="address-level2" placeholder="Ex.: Curitiba / PR">
+      <div class="err" id="err"></div>
+      <button type="submit" class="btn">Ver minhas opções →</button>
+      <p class="micro">🔒 Seus dados ficam protegidos (LGPD). Sem spam.</p>
+    </div>
+
+    <div class="step" data-key="escolha">
+      <h3 id="hello">Perfeito! Como prefere conversar?</h3>
+      <p class="hint">Em uma conversa de 15 minutos te mostro o plano ideal e a estratégia para ser contemplado.</p>
+      <a class="btn wa" id="btnWa" target="_blank" rel="noopener">💬 Chamar no WhatsApp agora</a>
+      <button type="button" class="btn call" id="btnCall">📅 Agendar uma call</button>
+      <p class="micro">Atendimento gratuito e sem compromisso.</p>
+    </div>
+
+    <div class="step" data-key="agenda">
+      <h3>Escolha o melhor dia e horário</h3>
+      <p class="hint">Call de 15 minutos por vídeo ou telefone.</p>
+      <div class="days" id="days"></div>
+      <div class="slots" id="slots"></div>
+      <div class="err" id="err2"></div>
+      <button type="button" class="btn call" id="btnConfirm">Confirmar agendamento</button>
+    </div>
+
+    <div class="step" data-key="fim">
+      <div class="ok">
+        <div class="big">✅</div>
+        <h3>Call agendada!</h3>
+        <div class="summary" id="summary"></div>
+        <p class="hint">Vou te enviar a confirmação no WhatsApp. Se precisar remarcar, é só me chamar.</p>
+        <a class="btn wa" id="btnWa2" target="_blank" rel="noopener">💬 Confirmar pelo WhatsApp</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<footer>Thiago Silva · Consultor de vendas Ademicon. Contemplação por sorteio ou lance, conforme regulamento do grupo, sem data garantida. Condições sujeitas à análise.</footer>
+
+<script>
+/* ===== CONFIGURAÇÃO ===== */
+const CONFIG = {
+  whatsapp: "5500000000000",   // seu número: 55 + DDD + número, só dígitos
+  webhook: "",                  // opcional: URL (ex.: Google Apps Script) que recebe os leads em JSON
+  horarios: ["09:00","10:00","11:00","14:00","16:00","18:00"],
+  diasAgenda: 5                 // próximos dias úteis exibidos
+};
+/* ======================== */
+
+const steps=[...document.querySelectorAll('.step')];
+const QUIZ=6; // passos contados na barra
+const data={}; let cur=0; const hist=[];
+const $=id=>document.getElementById(id);
+
+function show(i,push=true){
+  if(push) hist.push(cur);
+  cur=i; steps.forEach((s,k)=>s.classList.toggle('on',k===i));
+  const n=Math.min(i+1,QUIZ);
+  $('bar').style.width=(i>=QUIZ?100:(i/QUIZ)*100+8)+'%';
+  $('count').textContent=i<QUIZ?`Passo ${n} de ${QUIZ}`:'Simulação concluída';
+  $('back').style.visibility=(i>0&&i<8)?'visible':'hidden';
+  track('step_'+steps[i].dataset.key);
+}
+$('back').onclick=()=>{ if(hist.length) show(hist.pop(),false); };
+
+document.querySelectorAll('.opts .opt').forEach(b=>b.onclick=()=>{
+  const st=b.closest('.step');
+  st.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  b.classList.add('sel'); data[st.dataset.key]=b.dataset.v;
+  setTimeout(()=>show(steps.indexOf(st)+1),180);
+});
+
+$('whats').addEventListener('input',e=>{
+  let d=e.target.value.replace(/\D/g,'').slice(0,11);
+  e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d;
+});
+
+function waLink(extra){
+  const msg=`Olá, Thiago! Sou ${data.nome}, de ${data.cidade}. Fiz a simulação no site:\n`+
+   `• Objetivo: ${data.objetivo}\n• Valor do bem: ${data.valor}\n• Parcela ideal: ${data.parcela}\n`+
+   `• Quando usar: ${data.prazo}\n• Lance: ${data.lance}`+(extra?`\n\n${extra}`:'\n\nQuero conversar sobre o melhor plano!');
+  return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+}
+
+function send(evento){
+  const payload={...data,evento,data_envio:new Date().toISOString(),origem:location.href};
+  if(CONFIG.webhook) fetch(CONFIG.webhook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}).catch(()=>{});
+}
+function track(ev){ if(window.fbq) fbq('trackCustom',ev); if(window.gtag) gtag('event',ev); }
+
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const nome=$('nome').value.trim(), w=$('whats').value.replace(/\D/g,''), cidade=$('cidade').value.trim();
+  if(nome.length<2) return $('err').textContent='Informe seu nome.';
+  if(w.length<10) return $('err').textContent='Informe um WhatsApp válido com DDD.';
+  if(cidade.length<2) return $('err').textContent='Informe sua cidade.';
+  $('err').textContent='';
+  Object.assign(data,{nome,whatsapp:w,cidade});
+  send('lead'); if(window.fbq) fbq('track','Lead'); if(window.gtag) gtag('event','generate_lead');
+  $('hello').textContent=`Perfeito, ${nome.split(' ')[0]}! Como prefere conversar?`;
+  $('btnWa').href=waLink();
+  show(6);
+};
+$('btnWa').addEventListener('click',()=>{ send('whatsapp'); track('click_whatsapp'); });
+
+/* Agenda */
+let dia=null, hora=null;
+function buildDays(){
+  const box=$('days'); box.innerHTML=''; const d=new Date(); let n=0;
+  const wd=['dom','seg','ter','qua','qui','sex','sáb'];
+  while(n<CONFIG.diasAgenda){ d.setDate(d.getDate()+1); if(d.getDay()===0||d.getDay()===6) continue;
+    const dt=new Date(d), b=document.createElement('button'); b.type='button'; b.className='day';
+    b.innerHTML=`<small>${wd[dt.getDay()]}</small><b>${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}</b>`;
+    b.onclick=()=>{box.querySelectorAll('.day').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');dia=dt;};
+    box.appendChild(b); n++; }
+  const s=$('slots'); s.innerHTML='';
+  CONFIG.horarios.forEach(h=>{const b=document.createElement('button');b.type='button';b.className='slot';b.textContent=h;
+    b.onclick=()=>{s.querySelectorAll('.slot').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');hora=h;};s.appendChild(b);});
+}
+$('btnCall').onclick=()=>{ buildDays(); track('click_agendar'); show(7); };
+$('btnConfirm').onclick=()=>{
+  if(!dia||!hora) return $('err2').textContent='Escolha um dia e um horário.';
+  $('err2').textContent='';
+  const txt=dia.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})+' às '+hora;
+  data.agendamento=txt; send('agendamento'); if(window.fbq) fbq('track','Schedule');
+  $('summary').innerHTML=`<b>${data.nome}</b><br>📅 ${txt}<br>📱 ${$('whats').value}`;
+  $('btnWa2').href=waLink(`Gostaria de agendar uma call para ${txt}.`);
+  show(8);
+};
+
+show(0,false);
+</script>
+</body>
+</html>
