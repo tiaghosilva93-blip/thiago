@@ -60,9 +60,12 @@ function doPost(e) {
 function aba_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(CONFIG.ABA);
-  if (!sh) sh = ss.insertSheet(CONFIG.ABA);
-  if (sh.getLastRow() === 0) {
-    sh.appendRow(COLUNAS);
+  if (!sh) {                                           // usa a primeira aba e a renomeia
+    sh = ss.getSheets()[0];
+    sh.setName(CONFIG.ABA);
+  }
+  if (sh.getLastRow() === 0) sh.appendRow(COLUNAS);
+  if (sh.getFrozenRows() !== 1) {                      // formata o cabeçalho uma vez
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, COLUNAS.length).setFontWeight('bold').setBackground('#ee3124').setFontColor('#ffffff');
     sh.getRange('D:D').setNumberFormat('@');           // WhatsApp como texto

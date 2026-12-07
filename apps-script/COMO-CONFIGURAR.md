@@ -7,7 +7,8 @@ O script roda na **sua** conta do Google. Ele:
 
 ## Passo a passo
 
-1. **Crie a planilha:** abra <https://sheets.new> e dê o nome `Leads Consórcio`.
+1. **Abra a planilha que já criei no seu Google Drive:**
+   <https://docs.google.com/spreadsheets/d/1ZDpi-R7i7V5HU-O9C5qNvJ9pyD0wW_XXkKkT8sjWmGE/edit>
 2. No menu da planilha, clique em **Extensões → Apps Script**.
 3. Apague o código que aparece e cole todo o conteúdo do arquivo `Code.gs`.
 4. Clique na engrenagem **Configurações do projeto** e marque
@@ -17,7 +18,7 @@ O script roda na **sua** conta do Google. Ele:
 5. Salve (ícone de disquete). No topo, escolha a função **`setup`** e clique em **Executar**.
    - O Google vai pedir autorização. Clique em **Revisar permissões**, escolha sua conta e depois
      **Avançado → Acessar (não seguro)**. É seguro: o aviso aparece porque o script é seu, não de uma empresa verificada. Por fim, clique em **Permitir**.
-   - Depois disso, a aba **Leads** aparece na planilha com o cabeçalho vermelho.
+   - Depois disso, a aba passa a se chamar **Leads** e o cabeçalho fica vermelho.
 6. Clique em **Implantar → Nova implantação**. Na engrenagem, escolha **App da Web** e configure:
    - **Executar como:** Eu
    - **Quem pode acessar:** Qualquer pessoa
