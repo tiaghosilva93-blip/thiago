@@ -65,6 +65,11 @@
   .ok{text-align:center}
   .ok .big{font-size:46px}
   .summary{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;margin:14px 0;text-align:left}
+  .day:disabled,.slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+  .loading{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;padding:14px 0}
+  .btn:disabled{opacity:.7;cursor:wait}
+  .meet{display:block;word-break:break-all;color:var(--red);font-weight:600;margin-top:4px}
+  .hp{position:absolute;left:-9999px}
   footer{color:#71717a;font-size:11px;text-align:center;padding:0 20px 24px;max-width:900px;margin:0 auto}
   @media(max-width:900px){
     .main{grid-template-columns:1fr;gap:18px;min-height:0;padding-top:0}
@@ -169,7 +174,7 @@
 
     <div class="step" data-key="escolha">
       <h3 id="hello">Perfeito! Como prefere conversar?</h3>
-      <p class="hint">Em uma conversa de 15 minutos te mostro o plano ideal e a estratégia para ser contemplado.</p>
+      <p class="hint">Em uma conversa rápida te mostro o plano ideal e a estratégia para ser contemplado.</p>
       <a class="btn wa" id="btnWa" target="_blank" rel="noopener">💬 Chamar no WhatsApp agora</a>
       <button type="button" class="btn call" id="btnCall">📅 Agendar uma call</button>
       <p class="micro">Atendimento gratuito e sem compromisso.</p>
@@ -177,9 +182,12 @@
 
     <div class="step" data-key="agenda">
       <h3>Escolha o melhor dia e horário</h3>
-      <p class="hint">Call de 15 minutos por vídeo ou telefone.</p>
+      <p class="hint">Call de até <span id="dur">30</span> minutos pelo Google Meet.</p>
       <div class="days" id="days"></div>
       <div class="slots" id="slots"></div>
+      <label for="email">Seu e-mail (para receber o convite do Meet)</label>
+      <input id="email" type="email" autocomplete="email" placeholder="voce@email.com">
+      <input class="hp" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="err" id="err2"></div>
       <button type="button" class="btn call" id="btnConfirm">Confirmar agendamento</button>
     </div>
@@ -189,8 +197,8 @@
         <div class="big">✅</div>
         <h3>Call agendada!</h3>
         <div class="summary" id="summary"></div>
-        <p class="hint">Vou te enviar a confirmação no WhatsApp. Se precisar remarcar, é só me chamar.</p>
-        <a class="btn wa" id="btnWa2" target="_blank" rel="noopener">💬 Confirmar pelo WhatsApp</a>
+        <p class="hint" id="fimHint">O convite com o link do Google Meet foi enviado para o seu e-mail e já está na sua agenda.</p>
+        <a class="btn wa" id="btnWa2" target="_blank" rel="noopener">💬 Falar comigo no WhatsApp</a>
       </div>
     </div>
   </form>
@@ -202,23 +210,28 @@
 /* ===== CONFIGURAÇÃO ===== */
 const CONFIG = {
   whatsapp: "5500000000000",   // seu número: 55 + DDD + número, só dígitos
-  webhook: "",                  // opcional: URL (ex.: Google Apps Script) que recebe os leads em JSON
-  horarios: ["09:00","10:00","11:00","14:00","16:00","18:00"],
-  diasAgenda: 5                 // próximos dias úteis exibidos
+  webhook: "",                  // URL do App da Web do Google Apps Script (planilha + agenda)
+  horarios: ["09:00","10:00","11:00","14:00","16:00","18:00"], // usados só se a agenda não responder
+  diasAgenda: 5
 };
 /* ======================== */
 
 const steps=[...document.querySelectorAll('.step')];
-const QUIZ=6; // passos contados na barra
-const data={}; let cur=0; const hist=[];
+const QUIZ=6;
 const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+const data={
+  id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),
+  utm:['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].filter(k=>qs.get(k)).map(k=>k.slice(4)+'='+qs.get(k)).join(' | '),
+  origem:location.origin+location.pathname
+};
+let cur=0; const hist=[];
 
 function show(i,push=true){
   if(push) hist.push(cur);
   cur=i; steps.forEach((s,k)=>s.classList.toggle('on',k===i));
-  const n=Math.min(i+1,QUIZ);
   $('bar').style.width=(i>=QUIZ?100:(i/QUIZ)*100+8)+'%';
-  $('count').textContent=i<QUIZ?`Passo ${n} de ${QUIZ}`:'Simulação concluída';
+  $('count').textContent=i<QUIZ?`Passo ${Math.min(i+1,QUIZ)} de ${QUIZ}`:'Simulação concluída';
   $('back').style.visibility=(i>0&&i<8)?'visible':'hidden';
   track('step_'+steps[i].dataset.key);
 }
@@ -243,14 +256,16 @@ function waLink(extra){
   return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
 }
 
+/* Envia para a planilha sem esperar resposta */
 function send(evento){
-  const payload={...data,evento,data_envio:new Date().toISOString(),origem:location.href};
-  if(CONFIG.webhook) fetch(CONFIG.webhook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}).catch(()=>{});
+  if(!CONFIG.webhook) return;
+  fetch(CONFIG.webhook,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({...data,evento})}).catch(()=>{});
 }
 function track(ev){ if(window.fbq) fbq('trackCustom',ev); if(window.gtag) gtag('event',ev); }
 
 $('form').onsubmit=e=>{
   e.preventDefault();
+  if(cur!==5) return;
   const nome=$('nome').value.trim(), w=$('whats').value.replace(/\D/g,''), cidade=$('cidade').value.trim();
   if(nome.length<2) return $('err').textContent='Informe seu nome.';
   if(w.length<10) return $('err').textContent='Informe um WhatsApp válido com DDD.';
@@ -263,30 +278,81 @@ $('form').onsubmit=e=>{
   show(6);
 };
 $('btnWa').addEventListener('click',()=>{ send('whatsapp'); track('click_whatsapp'); });
+$('btnWa2').addEventListener('click',()=>track('click_whatsapp_pos_agenda'));
 
-/* Agenda */
-let dia=null, hora=null;
-function buildDays(){
-  const box=$('days'); box.innerHTML=''; const d=new Date(); let n=0;
-  const wd=['dom','seg','ter','qua','qui','sex','sáb'];
-  while(n<CONFIG.diasAgenda){ d.setDate(d.getDate()+1); if(d.getDay()===0||d.getDay()===6) continue;
-    const dt=new Date(d), b=document.createElement('button'); b.type='button'; b.className='day';
-    b.innerHTML=`<small>${wd[dt.getDay()]}</small><b>${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}</b>`;
-    b.onclick=()=>{box.querySelectorAll('.day').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');dia=dt;};
-    box.appendChild(b); n++; }
-  const s=$('slots'); s.innerHTML='';
-  CONFIG.horarios.forEach(h=>{const b=document.createElement('button');b.type='button';b.className='slot';b.textContent=h;
+/* ===== Agenda ===== */
+let dia=null, hora=null, agenda=[];
+const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+
+function agendaPadrao(){
+  const out=[], d=new Date();
+  while(out.length<CONFIG.diasAgenda){ d.setDate(d.getDate()+1); if(d.getDay()%6===0) continue; out.push({data:iso(d),horarios:CONFIG.horarios.slice()}); }
+  return out;
+}
+async function carregarAgenda(){
+  $('days').innerHTML='<div class="loading">Buscando horários livres na agenda…</div>'; $('slots').innerHTML='';
+  agenda=agendaPadrao();
+  if(CONFIG.webhook){
+    try{
+      const r=await fetch(CONFIG.webhook+'?acao=horarios'); const j=await r.json();
+      if(j.ok&&Array.isArray(j.dias)){ agenda=j.dias; if(j.duracao) $('dur').textContent=j.duracao; }
+    }catch(e){}
+  }
+  desenharDias();
+}
+function desenharDias(){
+  const box=$('days'); box.innerHTML=''; dia=null; hora=null; $('slots').innerHTML='';
+  let primeiro=null;
+  agenda.forEach(a=>{
+    const dt=parse(a.data), b=document.createElement('button'); b.type='button'; b.className='day';
+    b.innerHTML=`<small>${WD[dt.getDay()]}</small><b>${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}</b>`;
+    b.disabled=!a.horarios.length;
+    b.onclick=()=>{box.querySelectorAll('.day').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');dia=a.data;desenharHoras(a.horarios);};
+    box.appendChild(b); if(!b.disabled&&!primeiro) primeiro=b;
+  });
+  if(primeiro) primeiro.click();
+  else $('slots').innerHTML='<div class="loading">Sem horários livres nos próximos dias. Me chame no WhatsApp!</div>';
+}
+function desenharHoras(lista){
+  const s=$('slots'); s.innerHTML=''; hora=null;
+  lista.forEach(h=>{const b=document.createElement('button');b.type='button';b.className='slot';b.textContent=h;
     b.onclick=()=>{s.querySelectorAll('.slot').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');hora=h;};s.appendChild(b);});
 }
-$('btnCall').onclick=()=>{ buildDays(); track('click_agendar'); show(7); };
-$('btnConfirm').onclick=()=>{
-  if(!dia||!hora) return $('err2').textContent='Escolha um dia e um horário.';
-  $('err2').textContent='';
-  const txt=dia.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})+' às '+hora;
-  data.agendamento=txt; send('agendamento'); if(window.fbq) fbq('track','Schedule');
-  $('summary').innerHTML=`<b>${data.nome}</b><br>📅 ${txt}<br>📱 ${$('whats').value}`;
-  $('btnWa2').href=waLink(`Gostaria de agendar uma call para ${txt}.`);
+$('btnCall').onclick=()=>{ track('click_agendar'); show(7); carregarAgenda(); };
+
+function concluir(quando,meet,viaAgenda){
+  data.agendamento=quando;
+  $('summary').innerHTML=`<b>${data.nome}</b><br>📅 ${quando}<br>📱 ${$('whats').value}<br>✉️ ${data.email}`+
+    (meet?`<br>🎥 Google Meet:<a class="meet" href="${meet}" target="_blank" rel="noopener">${meet}</a>`:'');
+  $('fimHint').textContent=viaAgenda
+    ?'O convite com o link do Google Meet foi enviado para o seu e-mail e já está na sua agenda.'
+    :'Recebi seu pedido! Vou te enviar o convite do Google Meet por e-mail e confirmar no WhatsApp.';
+  $('btnWa2').href=waLink(`Agendei uma call pelo Google Meet para ${quando}.`);
+  if(window.fbq) fbq('track','Schedule'); if(window.gtag) gtag('event','schedule_call');
   show(8);
+}
+
+$('btnConfirm').onclick=async()=>{
+  const email=$('email').value.trim();
+  if(!dia||!hora) return $('err2').textContent='Escolha um dia e um horário.';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return $('err2').textContent='Informe um e-mail válido para receber o convite.';
+  $('err2').textContent=''; data.email=email;
+  const quandoTxt=parse(dia).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})+' às '+hora;
+  const btn=$('btnConfirm'); btn.disabled=true; btn.textContent='Agendando…';
+  try{
+    if(!CONFIG.webhook) throw new Error('sem webhook');
+    const r=await fetch(CONFIG.webhook,{method:'POST',headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({...data,evento:'agendamento',data:dia,hora,site:$('site').value})});
+    const j=await r.json();
+    if(j.ok) return concluir(quandoTxt,j.meet,true);
+    if(j.erro==='ocupado'){ $('err2').textContent='Esse horário acabou de ser preenchido. Escolha outro.'; await carregarAgenda(); return; }
+    throw new Error(j.erro);
+  }catch(e){
+    data.agendamento=quandoTxt; send('pedido_agendamento');
+    concluir(quandoTxt,'',false);
+  }finally{ btn.disabled=false; btn.textContent='Confirmar agendamento'; }
 };
 
 show(0,false);
