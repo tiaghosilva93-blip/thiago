@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup – Página de captura Consórcio</title>
+<style>
+  :root{--navy:#0b2545;--navy2:#13315c;--gold:#f4b400;--green:#1faa59;--ink:#1d2433;--muted:#5b6478;--bg:#f5f7fb}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .topbar{background:var(--navy);color:#fff;font-size:14px}
+  .topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+  .brand b{color:var(--gold)}
+  .badge{background:rgba(255,255,255,.12);padding:4px 10px;border-radius:99px;font-size:12px}
+  .hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:56px 0 72px}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+  .eyebrow{color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+  h1{font-size:44px;line-height:1.1;margin:12px 0 18px}
+  h1 span{color:var(--gold)}
+  .sub{font-size:18px;opacity:.9;margin-bottom:24px}
+  .checks li{list-style:none;margin:8px 0;font-size:16px}
+  .checks li:before{content:"✔";color:var(--gold);margin-right:10px;font-weight:700}
+  .trust{display:flex;gap:28px;margin-top:28px;font-size:13px;opacity:.85}
+  .trust b{display:block;font-size:22px;color:#fff;opacity:1}
+  .card{background:#fff;color:var(--ink);border-radius:18px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .progress{height:6px;background:#e7ebf3;border-radius:99px;margin:10px 0 18px}
+  .progress i{display:block;height:100%;width:16%;background:var(--gold);border-radius:99px}
+  .step{font-size:12px;color:var(--muted);font-weight:600}
+  .card h3{font-size:21px;margin-bottom:14px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{border:2px solid #e3e8f1;border-radius:12px;padding:14px;font-weight:600;display:flex;gap:10px;align-items:center}
+  .opt.sel{border-color:var(--gold);background:#fff8e1}
+  .opt .ic{font-size:22px}
+  .btn{display:block;width:100%;text-align:center;background:var(--green);color:#fff;font-weight:800;padding:16px;border-radius:12px;margin-top:18px;font-size:17px;text-transform:uppercase}
+  .micro{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+  section{padding:64px 0}
+  h2{font-size:32px;text-align:center;margin-bottom:10px}
+  .lead{text-align:center;color:var(--muted);max-width:680px;margin:0 auto 36px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .box{background:#fff;border-radius:14px;padding:22px;box-shadow:0 4px 16px rgba(11,37,69,.06)}
+  .box h4{margin:8px 0 6px;font-size:17px}
+  .box p{color:var(--muted);font-size:14px}
+  .num{width:36px;height:36px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:800}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(11,37,69,.06)}
+  th,td{padding:14px 18px;text-align:left;border-bottom:1px solid #eef1f6;font-size:15px}
+  th{background:var(--navy);color:#fff}
+  td.good{color:var(--green);font-weight:700} td.bad{color:#c0392b}
+  .dark{background:var(--navy);color:#fff}
+  .dark .lead{color:#c9d3e6}
+  .quote{background:rgba(255,255,255,.07);border-radius:14px;padding:22px;font-size:15px}
+  .quote b{display:block;margin-top:10px;color:var(--gold)}
+  .ph{font-size:11px;background:#ffe08a;color:#5a4500;padding:2px 6px;border-radius:4px}
+  .faq .box{margin-bottom:12px}
+  .cta-final{background:var(--gold);text-align:center}
+  .cta-final h2{color:var(--navy)}
+  .cta-final .btn{max-width:420px;margin:20px auto 0;background:var(--navy)}
+  footer{background:#071a33;color:#9aa8c2;font-size:12px;padding:28px 0;text-align:center}
+  .wa{position:fixed;right:22px;bottom:22px;background:#25d366;color:#fff;border-radius:99px;padding:14px 18px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .flow .card{box-shadow:0 4px 16px rgba(11,37,69,.1);padding:20px}
+  .flow .card h3{font-size:16px}
+  .flow .opt{padding:10px;font-size:14px}
+  .field{border:2px solid #e3e8f1;border-radius:10px;padding:11px;color:#9aa3b5;margin-bottom:8px;font-size:14px}
+  .note{background:#fff;border-left:4px solid var(--gold);padding:12px 16px;border-radius:8px;font-size:13px;color:var(--muted);margin-top:18px}
+  @media(max-width:820px){
+    .hero .wrap,.grid3,.grid4,.flow{grid-template-columns:1fr}
+    h1{font-size:32px} .opts{grid-template-columns:1fr 1fr} .trust{flex-wrap:wrap;gap:16px}
+    .topbar .badge{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <div class="brand">Thiago Silva · <b>Consultor Ademicon</b></div>
+  <div class="badge">🔒 Representante autorizado · Administradora regulada pelo Banco Central</div>
+</div></div>
+
+<!-- HERO -->
+<div class="hero"><div class="wrap">
+  <div>
+    <div class="eyebrow">Consórcio Ademicon · Imóveis e Veículos</div>
+    <h1>Pare de pagar <span>juros ao banco</span>. Conquiste seu imóvel ou carro pagando até <span>metade</span> do preço de um financiamento.</h1>
+    <p class="sub">Responda 5 perguntas rápidas (leva 40 segundos) e receba no seu WhatsApp uma simulação personalizada, com o plano ideal para o seu bolso e a melhor estratégia de lance.</p>
+    <ul class="checks">
+      <li>Zero juros — apenas taxa de administração diluída nas parcelas</li>
+      <li>Sem entrada obrigatória e parcelas que cabem no orçamento</li>
+      <li>Use o FGTS e lance embutido para ser contemplado mais rápido</li>
+      <li>Atendimento 1 a 1 do início até a chave na mão</li>
+    </ul>
+    <div class="trust">
+      <div><b>+30 anos</b>de história (desde 1991)</div>
+      <div><b>Maior</b>administradora independente do Brasil*</div>
+      <div><b>Bacen</b>empresa regulada e fiscalizada</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step">PASSO 1 DE 6 · Sua simulação gratuita</div>
+    <div class="progress"><i></i></div>
+    <h3>O que você quer conquistar?</h3>
+    <div class="opts">
+      <div class="opt sel"><span class="ic">🏠</span>Imóvel</div>
+      <div class="opt"><span class="ic">🚗</span>Carro / Moto</div>
+      <div class="opt"><span class="ic">🚚</span>Caminhão / Máquinas</div>
+      <div class="opt"><span class="ic">📈</span>Investir / Patrimônio</div>
+    </div>
+    <div class="btn">Continuar minha simulação →</div>
+    <p class="micro">🔒 Seus dados estão protegidos (LGPD). Sem spam, sem compromisso.</p>
+  </div>
+</div></div>
+
+<!-- FLUXO DO FORM -->
+<section><div class="wrap">
+  <h2>Como funciona o formulário (passos 2 a 6)</h2>
+  <p class="lead">Uma pergunta por tela, com botões grandes para tocar no celular. Cada resposta ajuda você a chegar na ligação já sabendo o perfil do lead.</p>
+  <div class="flow">
+    <div class="card"><div class="step">PASSO 2</div><h3>Qual o valor do bem que você quer?</h3>
+      <div class="opts"><div class="opt">Até R$ 100 mil</div><div class="opt">R$ 100–300 mil</div><div class="opt">R$ 300–600 mil</div><div class="opt">Acima de R$ 600 mil</div></div></div>
+    <div class="card"><div class="step">PASSO 3</div><h3>Quanto cabe no seu bolso por mês?</h3>
+      <div class="opts"><div class="opt">Até R$ 1.000</div><div class="opt">R$ 1–2,5 mil</div><div class="opt">R$ 2,5–5 mil</div><div class="opt">Acima de R$ 5 mil</div></div></div>
+    <div class="card"><div class="step">PASSO 4</div><h3>Quando você quer usar o crédito?</h3>
+      <div class="opts"><div class="opt">O quanto antes</div><div class="opt">Em 6 a 12 meses</div><div class="opt">Em 1 a 3 anos</div><div class="opt">Sem pressa / investir</div></div></div>
+    <div class="card"><div class="step">PASSO 5</div><h3>Você tem algum valor para dar de lance?</h3>
+      <div class="opts"><div class="opt">Sim, em dinheiro</div><div class="opt">Sim, com FGTS</div><div class="opt">Tenho um bem p/ dar</div><div class="opt">Ainda não</div></div></div>
+    <div class="card"><div class="step">PASSO 6 · Último!</div><h3>Para onde enviamos sua simulação?</h3>
+      <div class="field">Seu nome</div><div class="field">WhatsApp (com DDD)</div><div class="field">Cidade / Estado</div>
+      <div class="btn" style="margin-top:6px;padding:12px;font-size:14px">Receber minha simulação</div></div>
+    <div class="card" style="background:#eafaf1"><div class="step">TELA DE OBRIGADO</div><h3>✅ Pronto, Maria! Sua simulação está sendo montada.</h3>
+      <p style="font-size:14px;color:var(--muted)">Em instantes o Thiago te chama no WhatsApp. Quer adiantar?</p>
+      <div class="btn" style="background:#25d366;padding:12px;font-size:14px">Falar agora no WhatsApp</div></div>
+  </div>
+</div></section>
+
+<!-- COMPARATIVO -->
+<section style="padding-top:0"><div class="wrap">
+  <h2>Financiamento x Consórcio: a conta que o banco não te mostra</h2>
+  <p class="lead">Exemplo ilustrativo para um imóvel de R$ 300 mil. A simulação real é feita no seu atendimento.</p>
+  <table>
+    <tr><th></th><th>Financiamento bancário</th><th>Consórcio Ademicon</th></tr>
+    <tr><td>Juros</td><td class="bad">Sim, todo mês</td><td class="good">Zero juros</td></tr>
+    <tr><td>Entrada</td><td class="bad">Normalmente 20% a 30%</td><td class="good">Não obrigatória</td></tr>
+    <tr><td>Custo total pago</td><td class="bad">Pode passar do dobro do bem <span class="ph">valor a calcular</span></td><td class="good">Bem + taxa de administração <span class="ph">valor a calcular</span></td></tr>
+    <tr><td>Poder de compra</td><td>Limitado à aprovação</td><td class="good">Carta de crédito à vista = poder de negociação</td></tr>
+  </table>
+</div></section>
+
+<!-- COMO FUNCIONA -->
+<section style="padding-top:0"><div class="wrap">
+  <h2>Do primeiro contato à chave na mão em 4 passos</h2>
+  <p class="lead">Simples, transparente e com alguém do seu lado em cada etapa.</p>
+  <div class="grid4">
+    <div class="box"><div class="num">1</div><h4>Simulação gratuita</h4><p>Você responde o formulário e recebe um plano sob medida.</p></div>
+    <div class="box"><div class="num">2</div><h4>Escolha do plano</h4><p>Crédito, prazo e parcela ajustados ao seu objetivo.</p></div>
+    <div class="box"><div class="num">3</div><h4>Estratégia de lance</h4><p>Te acompanho em cada assembleia para acelerar a contemplação.</p></div>
+    <div class="box"><div class="num">4</div><h4>Contemplação</h4><p>Crédito liberado para comprar à vista, novo ou usado.</p></div>
+  </div>
+</div></section>
+
+<!-- PROVA SOCIAL -->
+<section class="dark"><div class="wrap">
+  <h2>Quem já está conquistando com a Ademicon</h2>
+  <p class="lead">Centenas de milhares de clientes e bilhões em créditos comercializados todos os anos.</p>
+  <div class="grid3">
+    <div class="quote">"Saí do aluguel sem pagar juros de financiamento. O Thiago me orientou no lance e fui contemplado em poucos meses." <b>— Nome do cliente, Cidade</b> <span class="ph">depoimento real</span></div>
+    <div class="quote">"Troquei de carro usando a carta de crédito à vista e consegui um ótimo desconto." <b>— Nome do cliente, Cidade</b> <span class="ph">depoimento real</span></div>
+    <div class="quote">"Uso o consórcio como investimento para montar patrimônio em imóveis." <b>— Nome do cliente, Cidade</b> <span class="ph">depoimento real</span></div>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section class="faq"><div class="wrap" style="max-width:820px">
+  <h2>Perguntas frequentes</h2><br>
+  <div class="box"><h4>Consórcio tem juros?</h4><p>Não. Você paga o valor do bem dividido em parcelas, mais uma taxa de administração, sem juros.</p></div>
+  <div class="box"><h4>Como funciona a contemplação?</h4><p>Todo mês há assembleia com sorteio (pela Loteria Federal) e lances. Eu te ajudo a montar a melhor estratégia.</p></div>
+  <div class="box"><h4>Posso usar meu FGTS?</h4><p>Sim, em consórcio de imóvel, conforme as regras do FGTS, para lance ou complemento.</p></div>
+  <div class="box"><h4>A Ademicon é confiável?</h4><p>Sim. Fundada em 1991, é administradora autorizada e fiscalizada pelo Banco Central.</p></div>
+</div></section>
+
+<!-- CTA FINAL -->
+<section class="cta-final"><div class="wrap">
+  <h2>Cada mês pagando aluguel ou juros é dinheiro que não volta.</h2>
+  <p style="color:var(--navy)">Descubra em 40 segundos quanto você precisa por mês para conquistar o seu bem.</p>
+  <div class="btn">Quero minha simulação gratuita</div>
+</div></section>
+
+<footer>
+  Thiago Silva · Consultor de vendas Ademicon · CPF/CNPJ do representante · Política de Privacidade<br>
+  *Conforme divulgação institucional da Ademicon, considerando créditos ativos. Exemplos ilustrativos; condições sujeitas ao regulamento do grupo. Contemplação por sorteio ou lance, sem data garantida.
+</footer>
+
+<div class="wa">💬 WhatsApp</div>
+</body>
+</html>
